@@ -12,8 +12,8 @@ All colors MUST be referenced via CSS custom properties defined in `app/frontend
 ### The 3-Surface Section Rhythm
 Avoid boxy card-in-card grids by separating page bands with three distinct surface levels:
 
-1. **Paper White & Warm Bone (`--na-surface: #FFFFFF` / `--na-canvas: #F7F5F0`)**  
-   Primary reading and interaction surfaces: `--na-canvas` (`#F7F5F0`) is the default page ground; `--na-surface` (`#FFFFFF`) and `--na-surface-raised` (`#FDFCFA`) carry forms, primary panels, and tables.
+1. **Warm Paper White & Warm Bone (`--na-surface: #FDFCF9` / `--na-canvas: #F7F5F0`)**
+   Primary reading and interaction surfaces: `--na-canvas` (`#F7F5F0`) is the default page ground; `--na-surface` (`#FDFCF9`) and `--na-surface-raised` (`#FCFAF6`) carry forms, primary panels, and tables.
 2. **Warm Stone (`--na-stone: #F0EDE5`)**  
    Gentle secondary section band, slightly deeper than `--na-canvas`. Use for alternating editorial bands, inset summaries (`--na-well: #F0EDE7`), or secondary strips without adding heavy borders.
 3. **Deep Forest Anchor (`--na-anchor: #0D201A` / `--na-anchor-2: #142B24`)**  
@@ -23,8 +23,8 @@ Avoid boxy card-in-card grids by separating page bands with three distinct surfa
 | Token | Hex / Value | Role |
 | --- | --- | --- |
 | `--na-canvas` | `#F7F5F0` | Warm bone page background across all views |
-| `--na-surface` | `#FFFFFF` | Paper white — primary interactive panels, forms, tables, modals |
-| `--na-surface-raised` | `#FDFCFA` | Subtle elevated surfaces (sticky headers, popovers) |
+| `--na-surface` | `#FDFCF9` | Warm paper white — primary interactive panels, forms, tables, modals |
+| `--na-surface-raised` | `#FCFAF6` | Subtle elevated warm surfaces (sticky headers, popovers) |
 | `--na-stone` | `#F0EDE5` | Warm stone section band for gentle rhythm without boxy borders |
 | `--na-well` | `#F0EDE7` | Borderless inset surface for grouping without card chrome |
 | `--na-anchor` | `#0D201A` | Deep Forest Slate — high-contrast section bands, Login left panel / dark sidebar accent |
@@ -36,9 +36,9 @@ Avoid boxy card-in-card grids by separating page bands with three distinct surfa
 | Token | Hex / Value | Role |
 | --- | --- | --- |
 | `--na-ink-primary` | `#1A1A2E` | Headings, body copy, table data, active nav items |
-| `--na-ink-secondary` | `#71717A` | Helper text, subtitles, table headers, timestamps |
-| `--na-ink-tertiary` | `#A1A1AA` | Placeholders, disabled labels, subtle icons |
-| `--na-ink-inverse` | `#FFFFFF` | Text on dark or filled accent buttons |
+| `--na-ink-secondary` | `#52525B` | Slate charcoal: helper text, subtitles, table headers, timestamps (>= 6.6:1 AA contrast) |
+| `--na-ink-tertiary` | `#63636E` | Muted slate: placeholders, disabled labels, subtle icons (>= 5.1:1 AA contrast) |
+| `--na-ink-inverse` | `#F7F5F0` | Warm stone text on dark or filled accent surfaces |
 
 ### Accent (NextAlloc Saffron) & Signal Highlight
 | Token | Hex / Value | Role |
@@ -51,7 +51,7 @@ Avoid boxy card-in-card grids by separating page bands with three distinct surfa
 
 ### WCAG Contrast Rules
 - **Saffron CTA & Text:** Reserve `--na-accent` (`#EE8420`) for primary CTA fills (`--na-ink-inverse` or `--na-ink-primary`), active nav borders, and focus rings; keep under 5% of any viewport. Whenever saffron-toned text sits on `--na-surface`, `--na-canvas`, or `--na-accent-subtle`, use `--na-accent-ink` (`#92490A`, `>= 5.4:1` contrast) rather than `#EE8420`.
-- **Signal Lime (`--na-signal: #DDF326`):** Strictly for small indicator dots, progress bars, or fill chips paired with `--na-anchor` (`#0D201A`) dark text (`>= 12:1` WCAG AAA contrast). **NEVER** render `--na-signal` as text on `--na-surface` (`#FFFFFF`), `--na-canvas` (`#F7F5F0`), or `--na-stone` (`#F0EDE5`).
+- **Signal Lime (`--na-signal: #DDF326`):** Strictly for small indicator dots, progress bars, or fill chips paired with `--na-anchor` (`#0D201A`) dark text (`>= 12:1` WCAG AAA contrast). **NEVER** render `--na-signal` as text on `--na-surface` (`#FDFCF9`), `--na-canvas` (`#F7F5F0`), or `--na-stone` (`#F0EDE5`).
 - **Dark Anchor Bands:** Every element on `--na-anchor` (`#0D201A`) or `--na-anchor-2` (`#142B24`) MUST swap to `--na-anchor-ink` (`#F7F5F0`, `>= 14:1`) or `--na-anchor-muted` (`#A3B8B0`, `>= 7.5:1`) — never leave zinc or charcoal grey text on a dark surface.
 
 ### Borders & Rules
@@ -160,7 +160,7 @@ Based on a strict 4px grid via `--na-space-1` (`4px`) through `--na-space-16` (`
 - Close via `Escape`, close button (`aria-label="Close"`), or backdrop click; trap focus and restore focus on close.
 
 ### Charts
-- Limit chart palette to `--na-ink-primary` (`#1A1A2E`), `--na-accent` (`#EE8420`), `--na-anchor` (`#0D201A`), `--na-ink-secondary` (`#71717A`), and `--na-success-text` / `--na-info-text` for multi-series distinction.
+- Limit chart palette to `--na-ink-primary` (`#1A1A2E`), `--na-accent` (`#EE8420`), `--na-anchor` (`#0D201A`), `--na-ink-secondary` (`#52525B`), and `--na-success-text` / `--na-info-text` for multi-series distinction.
 - Hairline gridlines in `--na-border`; axis labels in `--na-text-caption` `--na-ink-secondary` with `.tabular-nums`.
 - Show real empty state (`"No data available for this period"`) when series are empty—never render placeholder numbers.
 
