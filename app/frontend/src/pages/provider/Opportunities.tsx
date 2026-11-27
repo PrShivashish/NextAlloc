@@ -237,7 +237,7 @@ export default function ProviderOpportunities() {
         </div>
         <button
           type="button"
-          className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+          className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
           onClick={openNew}
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -323,7 +323,7 @@ export default function ProviderOpportunities() {
                       <div className="flex justify-end gap-1.5">
                         <button
                           type="button"
-                          className="btn-ghost btn-sm text-[var(--na-accent-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                          className="btn-ghost btn-sm text-[var(--na-accent-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                           onClick={() => void openOffers(o)}
                           title="View allocated candidates and manage joining"
                         >
@@ -334,7 +334,7 @@ export default function ProviderOpportunities() {
                         </button>
                         <button
                           type="button"
-                          className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                          className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                           onClick={() => openEdit(o)}
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -343,7 +343,7 @@ export default function ProviderOpportunities() {
                         {o.status === 'Active' && (
                           <button
                             type="button"
-                            className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                            className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                             onClick={() => void setStatus(o.id, 'PAUSED')}
                             aria-label={`Pause ${o.title}`}
                             title="Pause — hide from candidates without deleting"
@@ -357,7 +357,7 @@ export default function ProviderOpportunities() {
                         {o.status === 'Paused' && (
                           <button
                             type="button"
-                            className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                            className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                             onClick={() => void setStatus(o.id, 'ACTIVE')}
                             aria-label={`Reopen ${o.title}`}
                             title="Open again"
@@ -371,7 +371,7 @@ export default function ProviderOpportunities() {
                         {o.status !== 'Closed' && (
                           <button
                             type="button"
-                            className="btn-ghost btn-sm text-[var(--na-status-error-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                            className="btn-ghost btn-sm text-[var(--na-status-error-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                             onClick={() => void setStatus(o.id, 'CLOSED')}
                             aria-label={`Close ${o.title}`}
                             title="Close — permanently stop the internship"
@@ -407,9 +407,6 @@ export default function ProviderOpportunities() {
               onChange={(e) => upd('title', e.target.value)}
               placeholder="e.g. Data Analytics Intern"
             />
-            <p className="mt-1 text-[12px] text-[var(--na-ink-secondary)]">
-              Displayed to candidates when browsing internships.
-            </p>
           </div>
           <div>
             <label htmlFor="opp-sector" className="label">
@@ -428,9 +425,6 @@ export default function ProviderOpportunities() {
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-[12px] text-[var(--na-ink-secondary)]">
-              Used for candidate interest matching and sector reports.
-            </p>
           </div>
           <div>
             <label htmlFor="opp-qual" className="label">
@@ -469,9 +463,6 @@ export default function ProviderOpportunities() {
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-[12px] text-[var(--na-ink-secondary)]">
-              Used for location fit and regional reporting.
-            </p>
           </div>
           <div>
             <label htmlFor="opp-city" className="label">
@@ -497,9 +488,6 @@ export default function ProviderOpportunities() {
               value={form.capacity}
               onChange={(e) => upd('capacity', e.target.value)}
             />
-            <p className="mt-1 text-[12px] text-[var(--na-ink-secondary)]">
-              Maximum seats available in one allocation run.
-            </p>
           </div>
           <div>
             <label htmlFor="opp-duration" className="label">
@@ -609,14 +597,14 @@ export default function ProviderOpportunities() {
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
-            className="btn-ghost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="btn-ghost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
             onClick={() => setEditing(null)}
           >
             Cancel
           </button>
           <button
             type="button"
-            className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
             onClick={() => void save()}
             disabled={busy || !form.title || !form.sector || !form.state}
           >
@@ -713,7 +701,7 @@ export default function ProviderOpportunities() {
                         {o.status === 'ACCEPTED' && (
                           <button
                             type="button"
-                            className="btn-primary btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                            className="btn-primary btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                             disabled={joiningBusy === o.id}
                             onClick={() => void handleConfirmJoining(o.id)}
                             title="Confirm candidate has reported and joined"
@@ -749,7 +737,7 @@ export default function ProviderOpportunities() {
           <div className="mt-4 flex justify-end">
             <button
               type="button"
-              className="btn-ghost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+              className="btn-ghost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
               onClick={() => setSelectedOppForOffers(null)}
             >
               Close

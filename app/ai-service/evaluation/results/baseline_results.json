@@ -2,8 +2,8 @@
   "metadata": {
     "phase": "4B-1A",
     "title": "Baseline Semantic Skill Scoring & Extraction Assessment",
-    "git_commit": "bcd5667fbf3c75ca1c78f6d0f2501b86f470cd35",
-    "timestamp": "2026-11-06T08:26:30Z",
+    "git_commit": "c231291311be71b057430f1a0e657aecc7770a8f",
+    "timestamp": "2026-11-18T06:05:10Z",
     "runtime_environment": {
       "python_version": "3.11.9",
       "os": "Windows",
@@ -14,30 +14,30 @@
       "mode": "deterministic-taxonomy",
       "description": "Deterministic taxonomy matching \u2014 validated skill lexicon with synonym normalization. No embedding model is used, and the engine only ever reports skills that exist in the validated taxonomy.",
       "canonical_count": 42,
-      "synonym_count": 73,
+      "synonym_count": 84,
       "embedding_model": null
     },
     "random_seed": 42
   },
   "normalization_benchmark": {
     "total_samples": 60,
-    "execution_time_ms": 0.24,
+    "execution_time_ms": 0.56,
     "metrics": {
       "total_queries": 60,
-      "overall_accuracy": 0.5333,
+      "overall_accuracy": 0.4667,
       "negative_rejection_rate": 1.0,
       "category_breakdown": {
         "in_vocabulary_sanity": {
           "total": 20,
-          "correct": 20,
-          "accuracy": 1.0,
-          "error_count": 0
+          "correct": 17,
+          "accuracy": 0.85,
+          "error_count": 3
         },
         "out_of_vocabulary_semantic": {
           "total": 20,
-          "correct": 2,
-          "accuracy": 0.1,
-          "error_count": 18
+          "correct": 1,
+          "accuracy": 0.05,
+          "error_count": 19
         },
         "negative_controls": {
           "total": 10,
@@ -55,12 +55,31 @@
       "raw_categories": {
         "in_vocabulary_sanity": {
           "total": 20,
-          "correct": 20,
-          "errors": []
+          "correct": 17,
+          "errors": [
+            {
+              "id": "INV-07",
+              "query": "spring boot",
+              "expected": "Java",
+              "predicted": null
+            },
+            {
+              "id": "INV-11",
+              "query": "frontend",
+              "expected": "Web Development",
+              "predicted": null
+            },
+            {
+              "id": "INV-13",
+              "query": "docker",
+              "expected": "DevOps",
+              "predicted": null
+            }
+          ]
         },
         "out_of_vocabulary_semantic": {
           "total": 20,
-          "correct": 2,
+          "correct": 1,
           "errors": [
             {
               "id": "OOV-01",
@@ -108,6 +127,12 @@
               "id": "OOV-09",
               "query": "NumPy",
               "expected": "Data Analysis",
+              "predicted": null
+            },
+            {
+              "id": "OOV-10",
+              "query": "Kubernetes",
+              "expected": "DevOps",
               "predicted": null
             },
             {
@@ -248,14 +273,14 @@
   },
   "resume_extraction_benchmark": {
     "total_samples": 5,
-    "execution_time_ms": 1.29,
+    "execution_time_ms": 0.62,
     "metrics": {
       "macro_precision": 1.0,
-      "macro_recall": 0.86,
-      "macro_f1": 0.9206,
+      "macro_recall": 0.76,
+      "macro_f1": 0.854,
       "micro_precision": 1.0,
-      "micro_recall": 0.8,
-      "micro_f1": 0.8889,
+      "micro_recall": 0.7333,
+      "micro_f1": 0.8462,
       "sample_breakdown": [
         {
           "id": "RES-01",
@@ -290,9 +315,11 @@
         {
           "id": "RES-04",
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
-          "missing": [],
+          "recall": 0.5,
+          "f1": 0.6667,
+          "missing": [
+            "DevOps"
+          ],
           "spurious": []
         },
         {

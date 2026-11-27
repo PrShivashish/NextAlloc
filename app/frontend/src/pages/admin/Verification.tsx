@@ -11,6 +11,7 @@ import {
   Search,
   GraduationCap,
   ArrowRight,
+  ArrowLeft,
 } from 'lucide-react';
 import { apiGet, apiPost, apiDownload, errMsg } from '../../api/client';
 import {
@@ -45,6 +46,8 @@ export default function AdminVerification() {
   const [nocReasonCode, setNocReasonCode] = useState('INSTITUTIONAL_NOC_REJECTED');
   const [nocNotes, setNocNotes] = useState('');
   const [submittingNoc, setSubmittingNoc] = useState(false);
+  const [activeQueueId, setActiveQueueId] = useState<number | null>(null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
 
   // Academic Review State
   const [candidateIdInput, setCandidateIdInput] = useState('');
@@ -221,6 +224,8 @@ export default function AdminVerification() {
     void fetchAcademicDetail(String(cId));
   };
 
+  const activeItem = nocQueue.find((i) => i.id === activeQueueId) ?? nocQueue[0] ?? null;
+
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--na-border)] pb-5">
@@ -238,7 +243,7 @@ export default function AdminVerification() {
             void fetchNocQueue();
             if (academicDetail) void fetchAcademicDetail(String(academicDetail.candidateId));
           }}
-          className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+          className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Refresh
@@ -290,7 +295,7 @@ export default function AdminVerification() {
           role="tab"
           aria-selected={activeTab === 'noc'}
           onClick={() => setActiveTab('noc')}
-          className={`flex min-h-[44px] items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50 ${
+          className={`flex min-h-[44px] items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50 ${
             activeTab === 'noc'
               ? 'border-[var(--na-accent)] text-[var(--na-ink-primary)]'
               : 'border-transparent text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)]'
@@ -309,7 +314,7 @@ export default function AdminVerification() {
           role="tab"
           aria-selected={activeTab === 'academic'}
           onClick={() => setActiveTab('academic')}
-          className={`flex min-h-[44px] items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50 ${
+          className={`flex min-h-[44px] items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50 ${
             activeTab === 'academic'
               ? 'border-[var(--na-accent)] text-[var(--na-ink-primary)]'
               : 'border-transparent text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)]'
@@ -327,7 +332,7 @@ export default function AdminVerification() {
 
           <SectionHeader
             title="Pending institutional NOC reviews"
-            sub="Review signed certificates uploaded by candidates. Verifying an NOC activates eligibility under institutional clearance rules."
+            sub="Review uploaded certificates to activate eligibility under institutional clearance rules."
           />
 
           {loadingNocs ? (
@@ -346,179 +351,270 @@ export default function AdminVerification() {
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {nocQueue.map((item) => (
-                <article
-                  key={item.id}
-                  className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-5"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h3 className="font-display text-[17px] font-semibold text-[var(--na-ink-primary)]">
-                          {item.candidateName}
-                        </h3>
-                        <span className="tabular-nums text-[13px] text-[var(--na-ink-secondary)]">
-                          ID #{item.candidateId}
-                        </span>
-                        <Badge tone="amber">SUBMITTED (v{item.version})</Badge>
-                      </div>
-                      <div className="flex flex-wrap gap-4 text-[13px] text-[var(--na-ink-secondary)]">
-                        <span>{item.candidateEmail}</span>
-                        <span className="tabular-nums">{item.candidatePhone}</span>
-                      </div>
-                    </div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              {/* Left Column: Queue Ledger (4 cols on lg) */}
+              <div className={`space-y-3 lg:col-span-4 ${mobileShowDetail ? 'hidden lg:block' : 'block'}`}>
+                <div className="flex items-center justify-between pb-1">
+                  <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--na-ink-secondary)]">
+                    Pending submissions ({nocQueue.length})
+                  </span>
+                  <span className="text-[12px] text-[var(--na-ink-secondary)]">
+                    Select to review
+                  </span>
+                </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                <div className="divide-y divide-[var(--na-border)] rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] overflow-hidden">
+                  {nocQueue.map((item) => {
+                    const isSelected = activeItem?.id === item.id;
+                    return (
                       <button
+                        key={item.id}
                         type="button"
-                        onClick={() => void handleDownloadNoc(item)}
-                        className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
-                        title="Download uploaded PDF document"
-                      >
-                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                        Download PDF
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => inspectCandidateAcademic(item.candidateId)}
-                        className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
-                        title="Open candidate academic review"
-                      >
-                        <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-                        Academic review
-                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 grid gap-4 rounded-[var(--na-radius-md)] bg-[var(--na-well)] p-4 text-[13px] sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                      <div className="text-[12px] font-medium text-[var(--na-ink-secondary)]">
-                        Issuing institution
-                      </div>
-                      <div className="mt-0.5 font-medium text-[var(--na-ink-primary)]">
-                        {item.issuingInstitution}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[12px] font-medium text-[var(--na-ink-secondary)]">
-                        Signatory
-                      </div>
-                      <div className="mt-0.5 font-medium text-[var(--na-ink-primary)]">
-                        {item.signatoryName} ({formatEnumLabel(item.signatoryRole)})
-                      </div>
-                      <div className="text-[12px] text-[var(--na-ink-secondary)]">
-                        {item.signatoryEmail}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[12px] font-medium text-[var(--na-ink-secondary)]">
-                        Validity window
-                      </div>
-                      <div className="tabular-nums mt-0.5 font-medium text-[var(--na-ink-primary)]">
-                        {item.validFrom || '—'} to {item.validUntil || '—'}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[12px] font-medium text-[var(--na-ink-secondary)]">
-                        Conflict declaration
-                      </div>
-                      <div
-                        className={`mt-0.5 font-medium ${
-                          item.declaresNoAcademicConflict
-                            ? 'text-[var(--na-status-success-text)]'
-                            : 'text-[var(--na-status-error-text)]'
+                        onClick={() => {
+                          setActiveQueueId(item.id);
+                          setMobileShowDetail(true);
+                        }}
+                        className={`w-full text-left p-3.5 transition-colors duration-150 flex flex-col gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)] ${
+                          isSelected
+                            ? 'bg-[var(--na-well)] border-l-4 border-[var(--na-accent)]'
+                            : 'hover:bg-[var(--na-stone)]'
                         }`}
                       >
-                        {item.declaresNoAcademicConflict
-                          ? 'No conflict certified'
-                          : 'Conflict declared'}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-display font-semibold text-[14px] text-[var(--na-ink-primary)] truncate">
+                            {item.candidateName}
+                          </span>
+                          <span className="text-[11px] font-medium tabular-nums text-[var(--na-ink-secondary)]">
+                            v{item.version}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-[12px] text-[var(--na-ink-secondary)]">
+                          <span className="truncate max-w-[180px]">{item.issuingInstitution}</span>
+                          <Badge tone={item.declaresNoAcademicConflict ? 'green' : 'red'}>
+                            {item.declaresNoAcademicConflict ? 'Clear' : 'Conflict'}
+                          </Badge>
+                        </div>
+                        <div className="text-[11px] text-[var(--na-ink-secondary)] truncate">
+                          ID #{item.candidateId} • NOC #{item.id}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Column: Selected Evidence & Document Inspection (8 cols on lg) */}
+              <div className={`lg:col-span-8 ${!mobileShowDetail ? 'hidden lg:block' : 'block'}`}>
+                {activeItem ? (
+                  <div className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-6 space-y-6">
+                    {/* Mobile Back to Queue button */}
+                    <div className="lg:hidden pb-3 border-b border-[var(--na-border)]">
+                      <button
+                        type="button"
+                        onClick={() => setMobileShowDetail(false)}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium text-[var(--na-accent-ink)]"
+                      >
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>Back to submission queue</span>
+                      </button>
+                    </div>
+
+                    {/* Inspection Header & Action Bar */}
+                    <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[var(--na-border)]">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <h2 className="font-display text-[20px] font-bold text-[var(--na-ink-primary)]">
+                            {activeItem.candidateName}
+                          </h2>
+                          <span className="tabular-nums text-[13px] text-[var(--na-ink-secondary)]">
+                            ID #{activeItem.candidateId}
+                          </span>
+                          <Badge tone="amber">SUBMITTED (v{activeItem.version})</Badge>
+                        </div>
+                        <div className="flex flex-wrap gap-4 text-[13px] text-[var(--na-ink-secondary)]">
+                          <span>{activeItem.candidateEmail}</span>
+                          <span className="tabular-nums">{activeItem.candidatePhone}</span>
+                        </div>
+                      </div>
+
+                      {/* Top Action Bar */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handleDownloadNoc(activeItem)}
+                          className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
+                          title="Download uploaded PDF document"
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          Download PDF
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => inspectCandidateAcademic(activeItem.candidateId)}
+                          className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
+                          title="Open candidate academic review"
+                        >
+                          <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                          Academic review
+                          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
-                  </div>
 
-                  {item.signatoryValidationWarning && (
-                    <div className="mt-3">
-                      <Callout tone="warn" title="Signatory advisory">
-                        {item.signatoryValidationWarning}
-                      </Callout>
+                    {/* Evidence & Authority Details */}
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <div className="space-y-3">
+                        <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--na-ink-secondary)]">
+                          Institutional authority
+                        </h3>
+                        <div className="rounded-[var(--na-radius-md)] bg-[var(--na-well)] p-4 space-y-2.5 text-[13px]">
+                          <div>
+                            <span className="text-[12px] text-[var(--na-ink-secondary)]">Issuing institution</span>
+                            <p className="font-medium text-[var(--na-ink-primary)]">{activeItem.issuingInstitution}</p>
+                          </div>
+                          <div>
+                            <span className="text-[12px] text-[var(--na-ink-secondary)]">Authorized signatory</span>
+                            <p className="font-medium text-[var(--na-ink-primary)]">
+                              {activeItem.signatoryName} ({formatEnumLabel(activeItem.signatoryRole)})
+                            </p>
+                            <p className="text-[12px] text-[var(--na-ink-secondary)]">{activeItem.signatoryEmail}</p>
+                          </div>
+                          <div>
+                            <span className="text-[12px] text-[var(--na-ink-secondary)]">Validity window</span>
+                            <p className="tabular-nums font-medium text-[var(--na-ink-primary)]">
+                              {activeItem.validFrom || '—'} to {activeItem.validUntil || '—'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--na-ink-secondary)]">
+                          Academic enrollment standing
+                        </h3>
+                        <div className="rounded-[var(--na-radius-md)] bg-[var(--na-well)] p-4 space-y-2.5 text-[13px]">
+                          <div>
+                            <span className="text-[12px] text-[var(--na-ink-secondary)]">Program & institution</span>
+                            <p className="font-medium text-[var(--na-ink-primary)]">
+                              {activeItem.academicDegreeProgram || 'Program unspecified'}
+                            </p>
+                            <p className="text-[12px] text-[var(--na-ink-secondary)]">
+                              {activeItem.academicInstitutionName || 'Institution unstated'}
+                            </p>
+                          </div>
+                          <div>
+                            <span className="text-[12px] text-[var(--na-ink-secondary)]">Progression</span>
+                            <p className="tabular-nums font-medium text-[var(--na-ink-primary)]">
+                              Year {activeItem.currentAcademicYear || '?'} of {activeItem.programDurationYears || '?'}
+                            </p>
+                          </div>
+                          <div>
+                            <span className="text-[12px] text-[var(--na-ink-secondary)]">Final-year declaration</span>
+                            <div className="mt-1">
+                              <Badge
+                                tone={
+                                  activeItem.academicFinalYearStatus === 'CLAIMED_FINAL_YEAR' ? 'amber' : 'navy'
+                                }
+                              >
+                                {formatEnumLabel(activeItem.academicFinalYearStatus || 'UNKNOWN')}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  )}
 
-                  <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[var(--na-border)] pt-3 text-[13px] text-[var(--na-ink-secondary)]">
-                    <span className="font-medium text-[var(--na-ink-primary)]">
-                      Academic context:
-                    </span>
-                    <span>{item.academicDegreeProgram || 'Program unspecified'}</span>
-                    <span>{item.academicInstitutionName || 'Institution unstated'}</span>
-                    <span className="tabular-nums">
-                      Year {item.currentAcademicYear || '?'} of {item.programDurationYears || '?'}
-                    </span>
-                    <Badge
-                      tone={
-                        item.academicFinalYearStatus === 'CLAIMED_FINAL_YEAR' ? 'amber' : 'navy'
-                      }
-                    >
-                      {formatEnumLabel(item.academicFinalYearStatus || 'UNKNOWN')}
-                    </Badge>
-                  </div>
+                    {/* Conflict & Signatory Warnings */}
+                    <div className="space-y-3">
+                      <div className={`flex items-center gap-2.5 rounded-[var(--na-radius-md)] px-4 py-3 text-[13px] ${
+                        activeItem.declaresNoAcademicConflict
+                          ? 'bg-[var(--na-status-success-bg)] text-[var(--na-status-success-text)] border border-[var(--na-status-success-border)]'
+                          : 'bg-[var(--na-status-error-bg)] text-[var(--na-status-error-text)] border border-[var(--na-status-error-border)]'
+                      }`}>
+                        {activeItem.declaresNoAcademicConflict ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>
+                          {activeItem.declaresNoAcademicConflict
+                            ? 'Candidate has certified that undertaking an internship creates no scheduling or academic examination conflict.'
+                            : 'Caution: Candidate has flagged potential academic or attendance conflicts during internship dates.'}
+                        </span>
+                      </div>
 
-                  <div className="mt-3">
-                    <Disclosure label="Document verification metadata">
+                      {activeItem.signatoryValidationWarning && (
+                        <Callout tone="warn" title="Signatory advisory">
+                          {activeItem.signatoryValidationWarning}
+                        </Callout>
+                      )}
+                    </div>
+
+                    {/* Metadata */}
+                    <Disclosure label="Document verification checksum & evidence digest">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[12px] text-[var(--na-ink-secondary)]">
                           SHA-256 document digest
                         </span>
-                        <span className="na-mono text-[var(--na-ink-primary)]">
-                          {item.documentSha256 || '—'}
+                        <span className="na-mono text-[12px] text-[var(--na-ink-primary)] break-all">
+                          {activeItem.documentSha256 || '—'}
                         </span>
                       </div>
                     </Disclosure>
-                  </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--na-border)] pt-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedNoc(item);
-                        setNocAction('clarify');
-                        setNocNotes('');
-                      }}
-                      className="btn-ghost btn-sm text-[var(--na-status-warning-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
-                    >
-                      <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                      Request clarification
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedNoc(item);
-                        setNocAction('reject');
-                        setNocNotes('');
-                      }}
-                      className="btn-danger btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
-                    >
-                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                      Reject NOC
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedNoc(item);
-                        setNocAction('verify');
-                        setNocNotes(
-                          'Approved after verifying institutional signatory and validity dates.'
-                        );
-                      }}
-                      className="btn-primary btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Approve NOC
-                    </button>
+                    {/* Bottom Primary Decision Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--na-border)] pt-5">
+                      <span className="text-[12px] text-[var(--na-ink-secondary)]">
+                        Action applies to NOC #{activeItem.id} (Candidate #{activeItem.candidateId})
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedNoc(activeItem);
+                            setNocAction('clarify');
+                            setNocNotes('');
+                          }}
+                          className="btn-ghost btn-sm text-[var(--na-status-warning-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
+                        >
+                          <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          Request clarification
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedNoc(activeItem);
+                            setNocAction('reject');
+                            setNocNotes('');
+                          }}
+                          className="btn-danger btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
+                        >
+                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          Reject NOC
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedNoc(activeItem);
+                            setNocAction('verify');
+                            setNocNotes(
+                              'Approved after verifying institutional signatory and validity dates.'
+                            );
+                          }}
+                          className="btn-primary btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Approve NOC
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </article>
-              ))}
+                ) : (
+                  <div className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-10 text-center text-[var(--na-ink-secondary)]">
+                    Select a submission from the ledger to inspect evidence.
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -605,7 +701,7 @@ export default function AdminVerification() {
                       setSelectedNoc(null);
                       setNocAction(null);
                     }}
-                    className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                    className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                     disabled={submittingNoc}
                   >
                     Cancel
@@ -614,7 +710,7 @@ export default function AdminVerification() {
                     type="button"
                     onClick={() => void handleNocDecision()}
                     disabled={submittingNoc || (nocAction !== 'verify' && !nocNotes.trim())}
-                    className={`btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] ${
+                    className={`btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] ${
                       nocAction === 'verify'
                         ? 'btn-primary'
                         : nocAction === 'reject'
@@ -665,7 +761,7 @@ export default function AdminVerification() {
                 type="button"
                 onClick={() => void fetchAcademicDetail(candidateIdInput)}
                 disabled={loadingAcademic || !candidateIdInput.trim()}
-                className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
                 {loadingAcademic ? 'Loading…' : 'Inspect academic profile'}
@@ -685,7 +781,7 @@ export default function AdminVerification() {
                     <button
                       type="button"
                       onClick={() => void fetchAcademicDetail(String(academicDetail.candidateId))}
-                      className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                      className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                     >
                       <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                       Refresh latest data
@@ -928,7 +1024,7 @@ export default function AdminVerification() {
                       type="button"
                       onClick={() => void handleAcademicReview()}
                       disabled={submittingAcademic || !academicNotes.trim()}
-                      className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                      className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                     >
                       <UserCheck className="h-4 w-4" aria-hidden="true" />
                       {submittingAcademic ? 'Recording review…' : 'Submit review'}

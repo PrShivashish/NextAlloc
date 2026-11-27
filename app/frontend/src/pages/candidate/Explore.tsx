@@ -151,7 +151,7 @@ export default function CandidateExplore() {
           type="button"
           onClick={() => load(0, filters)}
           disabled={loading}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-55"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-55"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           <span>Search</span>
@@ -161,7 +161,7 @@ export default function CandidateExplore() {
           <button
             type="button"
             onClick={() => applyFilter({ q: '', sector: '', state: '' })}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3.5 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3.5 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
             <span>Clear</span>
@@ -189,7 +189,7 @@ export default function CandidateExplore() {
               <button
                 type="button"
                 onClick={() => applyFilter({ q: '', sector: '', state: '' })}
-                className="inline-flex min-h-[44px] items-center rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                className="inline-flex min-h-[44px] items-center rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
               >
                 Clear all filters
               </button>
@@ -287,7 +287,7 @@ export default function CandidateExplore() {
                           e.stopPropagation();
                           void open(o.id);
                         }}
-                        className="inline-flex min-h-[36px] items-center gap-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-accent-ink)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                        className="inline-flex min-h-[36px] items-center gap-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-accent-ink)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                       >
                         <span>View</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -306,7 +306,7 @@ export default function CandidateExplore() {
                 type="button"
                 disabled={page === 0 || loading}
                 onClick={() => load(page - 1, filters)}
-                className="inline-flex min-h-[40px] items-center rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3.5 py-1.5 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-[40px] items-center rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3.5 py-1.5 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Previous
               </button>
@@ -314,7 +314,7 @@ export default function CandidateExplore() {
                 type="button"
                 disabled={(page + 1) * 9 >= total || loading}
                 onClick={() => load(page + 1, filters)}
-                className="inline-flex min-h-[40px] items-center rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3.5 py-1.5 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-[40px] items-center rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3.5 py-1.5 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Next
               </button>
@@ -354,7 +354,7 @@ export default function CandidateExplore() {
             {!sel.card.eligible && (
               <Callout tone="warn" title="Hard Eligibility Gate: Excluded from Allocation">
                 <p className="text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-                  This opportunity does not meet your current eligibility requirements. NextAlloc enforces deterministic eligibility prior to suitability scoring and CP-SAT optimization. Because hard eligibility criteria are not satisfied, allocatable suitability is not evaluated:
+                  This opportunity does not meet hard eligibility criteria. Deterministic eligibility is enforced before suitability scoring and optimization:
                 </p>
                 {(sel.card.eligibilityReasons?.length ?? 0) > 0 && (
                   <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[length:var(--na-text-caption)]">
@@ -366,7 +366,7 @@ export default function CandidateExplore() {
                 <div className="mt-3 pt-2 border-t border-[var(--na-border)] flex items-center justify-end">
                   <Link
                     to="/candidate/analytics"
-                    className="inline-flex items-center gap-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-accent-ink)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                    className="inline-flex items-center gap-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-accent-ink)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                   >
                     <span>View recommended eligible opportunities</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

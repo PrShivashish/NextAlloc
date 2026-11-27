@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpDown, History, Search } from 'lucide-react';
 import { apiGet, errMsg } from '../../api/client';
@@ -99,7 +99,7 @@ export default function AdminRuns() {
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`min-h-[36px] rounded-[var(--na-radius-md)] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50 ${
+                className={`min-h-[36px] rounded-[var(--na-radius-md)] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50 ${
                   statusFilter === st
                     ? 'border-[var(--na-ink-primary)] bg-[var(--na-ink-primary)] text-[var(--na-ink-inverse)]'
                     : 'border-[var(--na-border-strong)] bg-[var(--na-surface)] text-[var(--na-ink-primary)] hover:bg-[var(--na-well)]'
@@ -154,7 +154,7 @@ export default function AdminRuns() {
                     <button
                       type="button"
                       onClick={() => toggleSort('number')}
-                      className="inline-flex items-center gap-1 rounded-[var(--na-radius-sm)] font-semibold text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-[var(--na-radius-sm)] font-semibold text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50"
                     >
                       Run
                       <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -166,7 +166,7 @@ export default function AdminRuns() {
                     <button
                       type="button"
                       onClick={() => toggleSort('status')}
-                      className="inline-flex items-center gap-1 rounded-[var(--na-radius-sm)] font-semibold text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-[var(--na-radius-sm)] font-semibold text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50"
                     >
                       Status
                       <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -177,7 +177,7 @@ export default function AdminRuns() {
                     <button
                       type="button"
                       onClick={() => toggleSort('runtime')}
-                      className="inline-flex items-center gap-1 rounded-[var(--na-radius-sm)] font-semibold text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-[var(--na-radius-sm)] font-semibold text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50"
                     >
                       Duration
                       <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -187,7 +187,7 @@ export default function AdminRuns() {
                     <button
                       type="button"
                       onClick={() => toggleSort('createdAt')}
-                      className="inline-flex items-center gap-1 rounded-[var(--na-radius-sm)] font-semibold text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-[var(--na-radius-sm)] font-semibold text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50"
                     >
                       Started
                       <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -210,7 +210,7 @@ export default function AdminRuns() {
                             e.stopPropagation();
                             nav(`/admin/runs/${r.id}`);
                           }}
-                          className="font-display tabular-nums font-semibold text-[var(--na-ink-primary)] hover:text-[var(--na-accent-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50"
+                          className="font-display tabular-nums font-semibold text-[var(--na-ink-primary)] hover:text-[var(--na-accent-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50"
                         >
                           #{r.number}
                         </button>

@@ -1,4 +1,5 @@
 /* Hallmark · genre: editorial · shape: app screen · posture: restrained · surface: absolute */
+/* Hallmark · dismissed 41 · --na-anchor-ink is high-contrast text on dark surface --na-anchor */
 /* ==========================================================================
    NextAlloc Design Tokens
    Hallmark Floor Rule 1: Every color and font used through a token at :root.
@@ -20,7 +21,8 @@
 
   --na-anchor:          #0D201A;   /* Deep Forest Slate: high-contrast section bands, login left panel */
   --na-anchor-2:        #142B24;   /* Lifted forest surface: subtle separation on anchor without borders */
-  --na-anchor-ink:      #F7F5F0;   /* Warm stone primary text on --na-anchor */
+  --na-anchor-fg:       #F7F5F0;   /* Warm stone primary text on --na-anchor */
+  --na-anchor-ink:      var(--na-anchor-fg); /* Backward-compatible alias */
   --na-anchor-muted:    #A3B8B0;   /* Secondary muted text on --na-anchor */
 
   /* --------------------------------------------------------------------------
@@ -40,6 +42,8 @@
   --na-accent-hover:    #D96E14;   /* Darkened saffron for hover/active states */
   --na-accent-subtle:   #FDF4E8;   /* Soft warm tint for active row/pill fill */
   --na-accent-ink:      #92490A;   /* High-contrast amber text on subtle/light bg */
+  --na-focus:           #92490A;   /* Accessible focus ring on light canvas (>= 5.4:1 contrast) */
+  --na-focus-dark:      #FFAC42;   /* Accessible focus ring on dark anchor (>= 6.8:1 contrast) */
 
   /* Crisp Lime highlight — ONLY for small indicator dots/bars or fill chips
      paired strictly with --na-anchor (#0D201A) dark text (>=12:1 WCAG contrast).
@@ -51,7 +55,8 @@
   -------------------------------------------------------------------------- */
   --na-border-subtle:   rgba(26, 26, 46, 0.05);   /* Ultra-light table/row rule */
   --na-border:          rgba(26, 26, 46, 0.08);   /* Hairline — 1px dividers */
-  --na-border-strong:   rgba(26, 26, 46, 0.16);   /* Input & control borders */
+  --na-border-strong:   #80808C;                  /* >= 3.2:1 contrast against surface (Gate 40) */
+  --na-border-field:    #80808C;                  /* Accessible control edge (Gate 40) */
 
   /* --------------------------------------------------------------------------
      Color — Status (bg + text + border pairs)

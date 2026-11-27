@@ -273,19 +273,19 @@ export default function AdminWhatIf() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-[var(--na-text-h1)] font-semibold tracking-tight text-[var(--na-ink-primary)]">
-          Policy lab
-        </h1>
-        <p className="mt-1.5 text-[var(--na-text-body-sm)] text-[var(--na-ink-secondary)]">
-          Test alternative scoring weights and fairness constraints against a completed run without altering published allocations.
-        </p>
+      <header className="flex flex-col gap-2 border-b border-[var(--na-border)] pb-4 sm:flex-row sm:items-baseline sm:justify-between">
+        <div>
+          <h1 className="text-[var(--na-text-h1)] font-semibold tracking-tight text-[var(--na-ink-primary)]">
+            Policy lab
+          </h1>
+          <p className="mt-1 text-[var(--na-text-body-sm)] text-[var(--na-ink-secondary)]">
+            Simulate alternative scoring weights and fairness constraints against a completed baseline run.
+          </p>
+        </div>
+        <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--na-stone)] px-3 py-1 text-[12px] font-medium text-[var(--na-ink-secondary)]">
+          Simulation mode (published records unaffected)
+        </span>
       </header>
-
-      <Callout tone="info" title="Simulated policy sandbox">
-        Outcomes generated here are <strong>simulated comparisons only</strong>. Published candidate
-        offers and official allocation runs remain unchanged unless you run a new allocation from the overview.
-      </Callout>
 
       {err && <Callout tone="warn">{err}</Callout>}
 
@@ -294,7 +294,7 @@ export default function AdminWhatIf() {
           A completed allocation run is needed as the baseline.{' '}
           <button
             type="button"
-            className="whitespace-nowrap font-semibold text-[var(--na-accent-ink)] underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="whitespace-nowrap font-semibold text-[var(--na-accent-ink)] underline"
             onClick={() => nav('/admin')}
           >
             Open overview
@@ -329,7 +329,7 @@ export default function AdminWhatIf() {
             </div>
 
             <div>
-              <div className="label">Demonstration policy presets</div>
+              <div className="label">Policy presets</div>
               <div className="flex flex-wrap gap-2">
                 {presets.map((p) => {
                   const isCurrent = activePresetKey === p.key;
@@ -349,9 +349,6 @@ export default function AdminWhatIf() {
                   );
                 })}
               </div>
-              <p className="mt-2 text-[12.5px] text-[var(--na-ink-secondary)]">
-                Default configurable demonstration weights; not official government policy weights.
-              </p>
             </div>
 
             <div className="border-t border-[var(--na-border)] pt-5">
@@ -397,18 +394,13 @@ export default function AdminWhatIf() {
             </div>
 
             <div className="grid gap-4 border-t border-[var(--na-border)] pt-5 md:grid-cols-2">
-              <label className="flex cursor-pointer items-start justify-between gap-3 rounded-[var(--na-radius-md)] bg-[var(--na-stone)] p-4">
-                <div>
-                  <div className="text-[13.5px] font-semibold text-[var(--na-ink-primary)]">
-                    Allocate every candidate
-                  </div>
-                  <div className="mt-0.5 text-[12.5px] text-[var(--na-ink-secondary)]">
-                    Hard constraint requiring zero unallocated eligible candidates.
-                  </div>
-                </div>
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[var(--na-radius-md)] bg-[var(--na-stone)] p-4">
+                <span className="text-[13.5px] font-semibold text-[var(--na-ink-primary)]">
+                  Allocate every eligible candidate
+                </span>
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer accent-[var(--na-accent)]"
+                  className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-[var(--na-accent)]"
                   checked={fullCoverage}
                   onChange={(e) => {
                     setFullCoverage(e.target.checked);
@@ -421,8 +413,8 @@ export default function AdminWhatIf() {
                 <div className="mb-1.5 flex items-center justify-between gap-2 text-[13px]">
                   <label htmlFor="whatif-floor-slider" className="font-medium text-[var(--na-ink-primary)]">
                     {policyVersion === 'v1'
-                      ? 'Minimum placement rate per location group (v1)'
-                      : 'Minimum placement rate for eligible rural candidates (v2)'}
+                      ? 'Fairness floor per location group'
+                      : 'Rural candidate fairness floor'}
                   </label>
                   <span className="tabular-nums shrink-0 font-semibold text-[var(--na-ink-secondary)]">
                     {floor}%
@@ -440,11 +432,6 @@ export default function AdminWhatIf() {
                   }}
                   className="w-full cursor-pointer accent-[var(--na-accent)]"
                 />
-                <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--na-ink-secondary)]">
-                  {policyVersion === 'v1'
-                    ? `Legacy policy (v1): places at least ${floor}% of eligible applicants separately within each location group (Rural, Urban, Semi-urban).`
-                    : `Demonstration policy (v2): places at least ${floor}% of eligible rural applicants with at least one matching opportunity.`}
-                </p>
               </div>
             </div>
 

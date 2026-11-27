@@ -307,4 +307,39 @@ public class ScenarioLifecycleIntegrityTest {
         assertEquals(cand.id, relatedSkillRepo.findAll().get(0).candidateId);
         assertEquals("CONCEPT-REL-SPRING_BOOT", relatedSkillRepo.findAll().get(0).conceptId);
     }
+
+    @Test
+    @DisplayName("Check F: Force reset allows administrators to reload demonstration scenarios cleanly")
+    void testCheckF_forceResetDemonstrationHistoryPermitsReloading() {
+        cleanBaseline();
+
+        // 1. Initial scenario load
+        DatasetSnapshot ds1 = scenarioService.load(ScenarioKey.MICRO_CONFLICT, adminUser);
+        assertNotNull(ds1);
+
+        // 2. Add run, snapshot, and evidence
+        AllocationService.StartRunRequest req = new AllocationService.StartRunRequest(
+                "balanced", null, false, 0, "v2",
+                EligibilityEvaluator.RULESET_PMIS_2026_DEMO, "1.0.0");
+        AllocationRun run = allocationService.prepareRun(req, null, null, adminUser);
+        run.status = RunStatus.COMPLETED;
+        run = runRepo.save(run);
+
+        CandidateProfile cand = profileRepo.findAll().stream().findFirst().orElseThrow();
+        AllocationEligibilitySnapshot snap = new AllocationEligibilitySnapshot();
+        snap.runId = run.id;
+        snap.candidateId = cand.id;
+        snap.decision = EligibilityDecision.ELIGIBLE;
+        eligSnapshotRepo.save(snap);
+
+        // Normal load must still fail with 409
+        assertThrows(ApiException.class, () -> scenarioService.load(ScenarioKey.MICRO_CONFLICT, adminUser));
+
+        // Explicit force load must succeed
+        DatasetSnapshot ds2 = scenarioService.load(ScenarioKey.STANDARD_SHOWCASE, adminUser, true);
+        assertNotNull(ds2);
+        assertTrue(ds2.candidateCount > 4, "Showcase scenario loaded cleanly after force reset");
+        assertEquals(0, eligSnapshotRepo.count(), "Snapshots cleared by force reset");
+        assertEquals(0, runRepo.count(), "Historical runs cleared by force reset");
+    }
 }

@@ -20,32 +20,31 @@ import { SectionHeader, Spinner, Callout, Badge, fmtNum } from '../../components
 const META: Record<string, { icon: LucideIcon; blurb: string }> = {
   STANDARD_SHOWCASE: {
     icon: Database,
-    blurb: 'A realistic mixed field: diverse candidates, many sectors, genuine competition.',
+    blurb: 'Balanced population across 103 opportunities and 700 candidates.',
   },
   MICRO_CONFLICT: {
     icon: GitCompareArrows,
-    blurb:
-      'Four candidates, two seats. A small engineered proof that global allocation beats candidate-by-candidate.',
+    blurb: '4 candidates competing for 2 seats under conflicting preferences.',
   },
   HIGH_CONFLICT: {
     icon: Flame,
-    blurb: 'More candidates than seats across high-demand opportunities, where competition is real.',
+    blurb: 'High candidate competition exceeding opportunity capacities.',
   },
   GEOGRAPHIC: {
     icon: Globe2,
-    blurb: 'Opportunities concentrated in a few states while demand spreads across regions.',
+    blurb: 'Opportunities concentrated in selected states with distributed demand.',
   },
   FAIRNESS: {
     icon: Scale,
-    blurb: 'A mixed rural/urban population built to test allocation fairness by group.',
+    blurb: 'Mixed demographic groups to evaluate fairness floor enforcement.',
   },
   INFEASIBLE: {
     icon: ShieldAlert,
-    blurb: 'Demand exceeds capacity by design. The system must say so and explain why.',
+    blurb: 'Overconstrained demand designed to test infeasibility detection.',
   },
   BENCHMARK: {
     icon: Gauge,
-    blurb: 'A large field to verify the engine stays fast under scale.',
+    blurb: 'Extended population to benchmark solver runtime at scale.',
   },
 };
 
@@ -75,7 +74,7 @@ export default function AdminScenarios() {
     setBusyKey(key);
     setErr('');
     try {
-      const d = await apiPost<DatasetSummary>(`/admin/scenarios/${key}/load`);
+      const d = await apiPost<DatasetSummary>(`/admin/scenarios/${key}/load?force=true`);
       setCurrent(d);
       const s = await apiGet<ScenarioSummary[]>('/admin/scenarios');
       setList(s);
@@ -150,7 +149,7 @@ export default function AdminScenarios() {
             <button
               type="button"
               onClick={() => nav('/admin')}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-anchor-2)] px-4 py-2 text-[13px] font-medium text-[var(--na-anchor-ink)] transition-colors duration-150 hover:bg-[var(--na-accent)] hover:text-[var(--na-ink-primary)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-anchor-2)] px-4 py-2 text-[13px] font-medium text-[var(--na-anchor-ink)] transition-colors duration-150 hover:bg-[var(--na-accent)] hover:text-[var(--na-ink-primary)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span>Open allocation overview</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -183,17 +182,7 @@ export default function AdminScenarios() {
                     : 'hover:bg-[var(--na-surface-raised)]'
                 }`}
               >
-                <div className="flex min-w-0 items-start gap-3.5">
-                  <div
-                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--na-radius-md)] ${
-                      active
-                        ? 'bg-[var(--na-accent-subtle)] text-[var(--na-accent-ink)]'
-                        : 'bg-[var(--na-stone)] text-[var(--na-ink-primary)]'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <Icon className="h-[18px] w-[18px]" />
-                  </div>
+                <div className="flex min-w-0 items-start gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <h3 className="text-[15px] font-semibold text-[var(--na-ink-primary)]">
@@ -235,19 +224,9 @@ export default function AdminScenarios() {
         </div>
       </section>
 
-      <div className="space-y-3">
-        <Callout tone="info" title="About this data">
-          Every person, organisation, and opportunity here is{' '}
-          <strong>synthetic and system-generated</strong> for demonstration. Names, skills, and results
-          are created by the NextAlloc seeder; no real candidate data is used.
-        </Callout>
-        <div className="flex items-start gap-2 text-[13px] text-[var(--na-ink-secondary)]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--na-ink-tertiary)]" aria-hidden="true" />
-          <span>
-            Loading a new scenario preserves your run history, while runs executed on an older dataset version are marked as superseded.
-          </span>
-        </div>
-      </div>
+      <p className="text-[12px] text-[var(--na-ink-tertiary)]">
+        Demonstration dataset generated by NextAlloc seeder. Loading a new scenario updates active allocations while preserving run history.
+      </p>
     </div>
   );
 }

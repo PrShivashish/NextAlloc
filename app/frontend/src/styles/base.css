@@ -64,22 +64,36 @@ p {
 
 /* --------------------------------------------------------------------------
    Focus Visible — Hallmark Floor Rule 6
-   2px offset ring in --na-accent. Instant (never animated).
+   2px offset ring in --na-focus (>= 5.4:1 contrast on light canvas). Instant.
 -------------------------------------------------------------------------- */
 :focus-visible {
-  outline: 2px solid var(--na-accent);
+  outline: 2px solid var(--na-focus);
   outline-offset: 2px;
 }
 
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--na-accent);
+  outline: 2px solid var(--na-focus);
   outline-offset: -1px;
+}
+
+aside :focus-visible,
+[data-theme='dark'] :focus-visible {
+  outline-color: var(--na-focus-dark);
 }
 
 :focus:not(:focus-visible) {
   outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   Form Controls Edge — Hallmark Gate 40 (>= 3.0:1 contrast)
+-------------------------------------------------------------------------- */
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+select,
+textarea {
+  border-color: var(--na-border-field);
 }
 
 /* --------------------------------------------------------------------------

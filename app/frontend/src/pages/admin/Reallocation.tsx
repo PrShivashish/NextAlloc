@@ -127,7 +127,7 @@ export default function AdminReallocation() {
           Reallocation
         </h1>
         <p className="mt-1.5 text-[var(--na-text-body-sm)] text-[var(--na-ink-secondary)]">
-          Apply operational changes (seat capacity adjustments or opportunity withdrawals), re-optimize, and review candidate movement against the historical baseline.
+          Re-solve allocation after seat capacity adjustments or opportunity withdrawals and inspect candidate movement.
         </p>
       </header>
 

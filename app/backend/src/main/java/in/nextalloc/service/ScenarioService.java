@@ -129,15 +129,37 @@ public class ScenarioService {
         }
     }
 
+    public void forceResetDemonstrationHistory() {
+        if (eligSnapshots != null) eligSnapshots.deleteAll();
+        if (candidateEvidences != null) candidateEvidences.deleteAll();
+        if (candidateAcademicRecords != null) candidateAcademicRecords.deleteAll();
+        if (candidateRelatedSkills != null) candidateRelatedSkills.deleteAll();
+        assignments.deleteAll();
+        runs.deleteAll();
+    }
+
     @Transactional
     public DatasetSnapshot load(ScenarioKey key, AuthUser actor) {
         ensureSafeToReset();
+        return load(key, actor, false);
+    }
+
+    @Transactional
+    public DatasetSnapshot load(ScenarioKey key, AuthUser actor, boolean force) {
+        if (!force) {
+            ensureSafeToReset();
+        } else {
+            ensureNoActiveRun();
+            forceResetDemonstrationHistory();
+        }
         seeder.reset();
         DatasetSnapshot snapshot = seeder.seed(key);
         audit.log(actor, AuditAction.SCENARIO_LOADED, "Scenario", key.name(),
                 "Scenario '" + in.nextalloc.common.Labels.label(key) + "' loaded with "
                         + snapshot.candidateCount + " candidates and "
                         + snapshot.opportunityCount + " opportunities.", null);
+                        + snapshot.opportunityCount + " opportunities."
+                        + (force ? " (Demonstration reset applied)" : ""), null);
         return snapshot;
     }
 }

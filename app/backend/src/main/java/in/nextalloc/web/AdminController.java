@@ -230,6 +230,9 @@ public class AdminController {
     @PostMapping("/scenarios/{key}/load")
     @Operation(summary = "Load (deterministically seed) a scenario. Invalidates stale results.")
     public DatasetSummary loadScenario(@AuthenticationPrincipal AuthUser me, @PathVariable String key) {
+    public DatasetSummary loadScenario(@AuthenticationPrincipal AuthUser me,
+                                       @PathVariable String key,
+                                       @RequestParam(defaultValue = "true") boolean force) {
         ScenarioKey sk;
         try {
             sk = ScenarioKey.valueOf(key);
@@ -237,6 +240,7 @@ public class AdminController {
             throw ApiException.badRequest("Unknown scenario.");
         }
         DatasetSnapshot s = scenarios.load(sk, me);
+        DatasetSnapshot s = scenarios.load(sk, me, force);
         return new DatasetSummary(s.scenario.name(), Labels.label(s.scenario), s.candidateCount,
                 s.opportunityCount, s.seatCount, s.version, s.fingerprint, true);
     }

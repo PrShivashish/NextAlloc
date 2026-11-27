@@ -67,7 +67,7 @@ export default function Login() {
           <div className="mb-6 flex items-center justify-between border-b border-[var(--na-border)] pb-4 lg:hidden">
             <LogoMark height={34} />
             <span className="text-[length:var(--na-text-caption)] font-medium text-[var(--na-ink-secondary)]">
-              SIH25033
+              Enterprise Allocation
             </span>
           </div>
 
@@ -97,7 +97,7 @@ export default function Login() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => selectRole(r.id)}
-                  className={`min-h-[40px] rounded-[var(--na-radius-sm)] px-3 py-2 text-[length:var(--na-text-body-sm)] font-medium transition-[background-color,color] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-90 ${
+                  className={`min-h-[40px] rounded-[var(--na-radius-sm)] px-3 py-2 text-[length:var(--na-text-body-sm)] font-medium transition-[background-color,color] duration-150 active:opacity-90 ${
                     active
                       ? 'bg-[var(--na-surface)] text-[var(--na-ink-primary)] shadow-[var(--na-shadow-sm)]'
                       : 'text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)]'
@@ -150,7 +150,7 @@ export default function Login() {
                   type="button"
                   onClick={() => setShowPass(s => !s)}
                   aria-label={showPass ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[var(--na-radius-md)] text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[var(--na-radius-md)] text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)] active:opacity-90"
                 >
                   {showPass ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -170,7 +170,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2.5 text-[length:var(--na-text-body-md)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-55"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2.5 text-[length:var(--na-text-body-md)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 disabled:cursor-not-allowed disabled:opacity-55"
             >
               <span>{busy ? 'Signing in…' : 'Sign in'}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -182,7 +182,7 @@ export default function Login() {
               type="button"
               aria-expanded={demoOpen}
               onClick={() => setDemoOpen(o => !o)}
-              className="flex w-full min-h-[44px] items-center justify-between text-left text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+              className="flex w-full min-h-[44px] items-center justify-between text-left text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)]"
             >
               <span>Try a demo account</span>
               <ChevronDown
@@ -226,55 +226,54 @@ export default function Login() {
               NextAlloc
             </span>
             <span className="text-[length:var(--na-text-caption)] font-medium text-[var(--na-anchor-muted)]">
-              / SIH25033
+              / Enterprise
             </span>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-[var(--na-anchor-2)] px-3 py-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-anchor-ink)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--na-signal)]" aria-hidden="true" />
-            National Node
+          <span className="inline-flex items-center rounded-full bg-[var(--na-anchor-2)] px-3 py-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-anchor-ink)]">
+            Verified Allocation
           </span>
         </div>
 
         <div className="my-10 max-w-md space-y-6 lg:my-0">
           <div className="space-y-3">
             <h2 className="font-display text-[length:var(--na-text-h1)] font-semibold leading-[var(--na-leading-tight)] tracking-tight text-[var(--na-anchor-ink)] lg:text-[length:var(--na-text-display)]">
-              Where merit meets opportunity, fairly.
+              Internship allocation engine.
             </h2>
             <p className="text-[length:var(--na-text-body-md)] leading-[var(--na-leading-relaxed)] text-[var(--na-anchor-muted)]">
-              A transparent national allocation platform for candidates, institutions, and partner organisations, eliminating placement bias and honouring real student preferences.
+              Transparent internship allocation aligning candidate qualifications and preferences with institutional requirements.
             </p>
           </div>
 
           <dl className="divide-y divide-[var(--na-anchor-2)] border-y border-[var(--na-anchor-2)] text-[length:var(--na-text-body-sm)]">
             <div className="grid grid-cols-[130px_1fr] gap-3 py-3.5">
               <dt className="font-medium text-[var(--na-anchor-ink)]">
-                Verified standing
+                Eligibility
               </dt>
               <dd className="text-[var(--na-anchor-muted)]">
-                Institutional enrollment and college clearance are checked before matching begins.
+                Degree criteria and institutional NOC verified before matching begins.
               </dd>
             </div>
             <div className="grid grid-cols-[130px_1fr] gap-3 py-3.5">
               <dt className="font-medium text-[var(--na-anchor-ink)]">
-                Impartial matching
+                Allocation
               </dt>
               <dd className="text-[var(--na-anchor-muted)]">
-                Global constraint solver matches candidates by verified skills and quotas without arbitrary cutoffs.
+                Deterministic constraint satisfaction balancing merit, affirmative policy, and capacity.
               </dd>
             </div>
             <div className="grid grid-cols-[130px_1fr] gap-3 py-3.5">
               <dt className="font-medium text-[var(--na-anchor-ink)]">
-                Transparent results
+                Governance
               </dt>
               <dd className="text-[var(--na-anchor-muted)]">
-                Every allocation provides explicit match reasons, auditable logs, and reproducible outcomes.
+                Audit logs, immutable run manifests, and explainable suitability scoring.
               </dd>
             </div>
           </dl>
         </div>
 
         <div className="text-[length:var(--na-text-caption)] text-[var(--na-anchor-muted)]">
-          Smart India Hackathon 2026 · Ministry of Education &amp; AICTE Initiative
+          NextAlloc Intelligent Allocation & Placement Engine
         </div>
       </aside>
     </div>

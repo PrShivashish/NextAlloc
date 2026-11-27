@@ -110,7 +110,6 @@ export function StatCard({
   label,
   value,
   sub,
-  tone = 'navy',
 }: {
   icon?: React.ReactNode;
   label: string;
@@ -118,12 +117,6 @@ export function StatCard({
   sub?: React.ReactNode;
   tone?: 'navy' | 'saffron' | 'leaf' | 'red';
 }) {
-  const tones = {
-    navy: 'text-[var(--na-ink-primary)] bg-[var(--na-well)]',
-    saffron: 'text-[var(--na-accent-ink)] bg-[var(--na-accent-subtle)]',
-    leaf: 'text-[var(--na-success-text)] bg-[var(--na-success-bg)]',
-    red: 'text-[var(--na-error-text)] bg-[var(--na-error-bg)]',
-  };
   return (
     <div className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-5">
       <div className="flex items-start justify-between gap-3">
@@ -138,7 +131,7 @@ export function StatCard({
         </div>
         {icon && (
           <div
-            className={`shrink-0 rounded-[var(--na-radius-md)] p-2.5 ${tones[tone]}`}
+            className="shrink-0 text-[var(--na-ink-secondary)]"
             aria-hidden="true"
           >
             {icon}
@@ -209,7 +202,7 @@ export function Disclosure({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--na-radius-sm)] px-1 py-1 text-[13px] font-medium text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)] active:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--na-radius-sm)] px-1 py-1 text-[13px] font-medium text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)] active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {open ? (
           <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -402,7 +395,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--na-radius-md)] text-[var(--na-ink-secondary)] transition-colors duration-150 hover:bg-[var(--na-well)] hover:text-[var(--na-ink-primary)] active:bg-[var(--na-border)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[var(--na-radius-md)] text-[var(--na-ink-secondary)] transition-colors duration-150 hover:bg-[var(--na-well)] hover:text-[var(--na-ink-primary)] active:bg-[var(--na-border)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>

@@ -10,6 +10,7 @@ import {
   Wand2,
   Info,
   ListChecks,
+  ChevronDown,
 } from 'lucide-react';
 import { apiGet, apiPost, errMsg } from '../../api/client';
 import { FitAnalysis, Recommendation, SkillGap, GuidanceRes, Opp } from '../../api/types';
@@ -52,6 +53,7 @@ export default function CandidateAnalytics() {
   const [skillForQ, setSkillForQ] = useState('');
   const [answer, setAnswer] = useState<GuidanceRes | null>(null);
   const [asking, setAsking] = useState(false);
+  const [showFactorBreakdown, setShowFactorBreakdown] = useState(false);
 
   const needsSkill = (qid: string) => qid === 'why_skill' || qid === 'improve_impact';
 
@@ -202,8 +204,8 @@ export default function CandidateAnalytics() {
           )}
         </select>
         <p className="mt-2 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-          Suitability measures profile-to-role fit only and is not an offer probability. Weights:{' '}
-          {fit?.weightsSource ?? 'NextAlloc default configurable weights'}.
+          Suitability reflects profile alignment with role requirements. Weights:{' '}
+          {fit?.weightsSource ?? 'default configurable weights'}.
         </p>
       </section>
 
@@ -248,9 +250,6 @@ export default function CandidateAnalytics() {
                     {fit.lostPoints.toFixed(1)} points available across remaining levers.
                     {fit.preferenceRank ? ` Listed as preference #${fit.preferenceRank}.` : ''}
                   </p>
-                  <p className="mt-2 text-[length:var(--na-text-caption)] text-[var(--na-ink-tertiary)]">
-                    This score measures profile-to-role fit, not offer probability. Final placement depends on pool-wide capacity and preferences.
-                  </p>
                 </div>
 
                 <div className="lg:col-span-2">
@@ -288,60 +287,96 @@ export default function CandidateAnalytics() {
                 </div>
               </section>
 
-              {/* Horizontal factor bars + table */}
+              {/* Horizontal factor bars + table with progressive disclosure */}
               <section
                 aria-label="Factor breakdown"
                 className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-6"
               >
-                <h2 className="text-[length:var(--na-text-h3)] font-semibold text-[var(--na-ink-primary)]">
-                  Score breakdown by factor
-                </h2>
-                <p className="mt-1 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-                  Each factor contributes fit multiplied by policy weight.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-[length:var(--na-text-h3)] font-semibold text-[var(--na-ink-primary)]">
+                      Score breakdown by factor
+                    </h2>
+                    <p className="mt-1 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
+                      Each factor contributes profile fit multiplied by statutory policy weight ({fit.weightsSource || 'standard configurable'}).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowFactorBreakdown(v => !v)}
+                    aria-expanded={showFactorBreakdown}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--na-radius-sm)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3 py-1.5 text-[length:var(--na-text-caption)] font-medium text-[var(--na-ink-primary)] transition-colors hover:bg-[var(--na-stone)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
+                  >
+                    <span>{showFactorBreakdown ? 'Collapse factor details' : 'Inspect all 7 factor weights'}</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-150 ${showFactorBreakdown ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
 
-                <div className="mt-5 space-y-4">
-                  {fit.factors.map(f => (
-                    <div key={f.key} className="space-y-1.5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <div className="flex items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)]">
-                          <span className="text-[var(--na-ink-secondary)]">
-                            {FACTOR_ICONS[f.key] ?? <Sparkle className="h-4 w-4" aria-hidden="true" />}
-                          </span>
-                          <span>{f.label}</span>
-                        </div>
-                        <div className="flex items-baseline gap-4 text-[length:var(--na-text-caption)] tabular-nums">
-                          <span className="text-[var(--na-ink-secondary)]">
-                            Fit {f.fit.toFixed(0)}%
-                          </span>
-                          <span className="text-[var(--na-ink-secondary)]">
-                            Weight {f.weight.toFixed(0)}%
-                          </span>
-                          <span className="font-semibold text-[var(--na-ink-primary)]">
+                {!showFactorBreakdown ? (
+                  <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                    {fit.factors
+                      .slice()
+                      .sort((a, b) => b.contribution - a.contribution)
+                      .slice(0, 3)
+                      .map(f => (
+                        <div
+                          key={f.key}
+                          className="flex items-center justify-between rounded-[var(--na-radius-md)] bg-[var(--na-well)] px-3.5 py-2.5 text-[length:var(--na-text-caption)]"
+                        >
+                          <span className="font-medium text-[var(--na-ink-primary)]">{f.label}</span>
+                          <span className="font-semibold text-[var(--na-accent-ink)] tabular-nums">
                             +{f.contribution.toFixed(1)} pts
                           </span>
                         </div>
+                      ))}
+                  </div>
+                ) : (
+                  <div className="mt-5 space-y-4 border-t border-[var(--na-border)] pt-4">
+                    {fit.factors.map(f => (
+                      <div key={f.key} className="space-y-1.5">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <div className="flex items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)]">
+                            <span className="text-[var(--na-ink-secondary)]">
+                              {FACTOR_ICONS[f.key] ?? <Sparkle className="h-4 w-4" aria-hidden="true" />}
+                            </span>
+                            <span>{f.label}</span>
+                          </div>
+                          <div className="flex items-baseline gap-4 text-[length:var(--na-text-caption)] tabular-nums">
+                            <span className="text-[var(--na-ink-secondary)]">
+                              Fit {f.fit.toFixed(0)}%
+                            </span>
+                            <span className="text-[var(--na-ink-secondary)]">
+                              Weight {f.weight.toFixed(0)}%
+                            </span>
+                            <span className="font-semibold text-[var(--na-ink-primary)]">
+                              +{f.contribution.toFixed(1)} pts
+                            </span>
+                          </div>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--na-well)]">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.min(100, Math.max(2, f.fit))}%`,
+                              backgroundColor:
+                                f.fit >= 80
+                                  ? 'var(--na-status-success-text)'
+                                  : f.fit >= 50
+                                    ? 'var(--na-accent)'
+                                    : 'var(--na-ink-secondary)',
+                            }}
+                          />
+                        </div>
+                        <p className="text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
+                          {f.explanation}
+                        </p>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--na-well)]">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${Math.min(100, Math.max(2, f.fit))}%`,
-                            backgroundColor:
-                              f.fit >= 80
-                                ? 'var(--na-status-success-text)'
-                                : f.fit >= 50
-                                  ? 'var(--na-accent)'
-                                  : 'var(--na-ink-secondary)',
-                          }}
-                        />
-                      </div>
-                      <p className="text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-                        {f.explanation}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </section>
 
               {/* Strongest matches & Skill readiness */}
@@ -435,7 +470,7 @@ export default function CandidateAnalytics() {
               {/* Skill-gap assistant */}
               <section
                 aria-label="Skill-gap guidance"
-                className="rounded-[var(--na-radius-lg)] bg-[var(--na-stone)] p-6"
+                className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-6"
               >
                 <h2 className="text-[length:var(--na-text-h3)] font-semibold text-[var(--na-ink-primary)]">
                   Skill-gap assistant
@@ -451,7 +486,7 @@ export default function CandidateAnalytics() {
                       type="button"
                       disabled={asking}
                       onClick={() => pickQuestion(qs.id)}
-                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--na-radius-md)] border px-3.5 py-2 text-[length:var(--na-text-caption)] font-medium transition-colors duration-150 active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--na-radius-md)] border px-3.5 py-2 text-[length:var(--na-text-caption)] font-medium transition-colors duration-150 active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-50 ${
                         activeQ === qs.id
                           ? 'border-[var(--na-accent)] bg-[var(--na-accent-subtle)] text-[var(--na-accent-ink)]'
                           : 'border-[var(--na-border-strong)] bg-[var(--na-surface)] text-[var(--na-ink-primary)] hover:bg-[var(--na-surface-raised)]'
@@ -490,7 +525,7 @@ export default function CandidateAnalytics() {
                 {asking && <Spinner label="Composing grounded guidance…" />}
 
                 {answer && !asking && (
-                  <div className="mt-4 rounded-[var(--na-radius-md)] border border-[var(--na-border)] bg-[var(--na-surface)] p-4">
+                  <div className="mt-4 rounded-[var(--na-radius-md)] border-l-4 border-[var(--na-accent)] bg-[var(--na-well)] p-4">
                     <div className="text-[length:var(--na-text-caption)] font-semibold text-[var(--na-ink-secondary)]">
                       {QUESTIONS.find(x => x.id === activeQ)?.label}
                       {skillForQ ? ` (${skillForQ})` : ''}
@@ -545,8 +580,7 @@ export default function CandidateAnalytics() {
               Recommended for you
             </h2>
             <p className="mt-1 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-              {recNote ||
-                'Suitability measures profile-to-role fit, not offer probability. Final placement considers all candidates and seat capacities.'}
+              {recNote || 'Ranked by profile suitability across open opportunities.'}
             </p>
           </div>
           <Badge tone="saffron">Profile fit only, not an offer</Badge>

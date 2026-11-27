@@ -167,7 +167,7 @@ export default function AdminOverview() {
           <button
             type="button"
             onClick={() => nav('/admin/scenarios')}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
           >
             Change scenario
           </button>
@@ -175,7 +175,7 @@ export default function AdminOverview() {
             type="button"
             onClick={startRun}
             disabled={starting}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-55"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-55"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             <span>{starting ? 'Starting…' : 'Run global allocation'}</span>
@@ -284,27 +284,24 @@ export default function AdminOverview() {
 
               <div className="grid grid-cols-3 gap-4 pt-1">
                 <div>
-                  <div className="flex items-center gap-2 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-                    <span className="h-2 w-2 rounded-full bg-[var(--na-status-success-text)]" aria-hidden="true" />
-                    <span>Ready</span>
+                  <div className="text-[length:var(--na-text-caption)] font-medium text-[var(--na-status-success-text)]">
+                    Ready
                   </div>
                   <div className="mt-1 text-[length:var(--na-text-h3)] font-semibold text-[var(--na-ink-primary)] tabular-nums">
                     {fmtNum(ov.readiness.ready)}
                   </div>
                 </div>
                 <div>
-                  <div className="flex items-center gap-2 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-                    <span className="h-2 w-2 rounded-full bg-[var(--na-accent)]" aria-hidden="true" />
-                    <span>Partial</span>
+                  <div className="text-[length:var(--na-text-caption)] font-medium text-[var(--na-accent-ink)]">
+                    Partial
                   </div>
                   <div className="mt-1 text-[length:var(--na-text-h3)] font-semibold text-[var(--na-ink-primary)] tabular-nums">
                     {fmtNum(ov.readiness.partial)}
                   </div>
                 </div>
                 <div>
-                  <div className="flex items-center gap-2 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-                    <span className="h-2 w-2 rounded-full bg-[var(--na-ink-tertiary)]" aria-hidden="true" />
-                    <span>Incomplete</span>
+                  <div className="text-[length:var(--na-text-caption)] font-medium text-[var(--na-ink-tertiary)]">
+                    Incomplete
                   </div>
                   <div className="mt-1 text-[length:var(--na-text-h3)] font-semibold text-[var(--na-ink-primary)] tabular-nums">
                     {fmtNum(ov.readiness.incomplete)}
@@ -327,7 +324,7 @@ export default function AdminOverview() {
             {ov?.latestRun && (
               <Link
                 to={`/admin/runs/${ov.latestRun.id}`}
-                className="inline-flex items-center gap-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-accent-ink)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] tabular-nums"
+                className="inline-flex items-center gap-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-accent-ink)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] tabular-nums"
               >
                 <span>Run #{ov.latestRun.number}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

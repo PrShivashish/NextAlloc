@@ -200,7 +200,7 @@ export default function Shell() {
           <Outlet />
         </div>
         <footer className="na-container na-main-footer">
-          <span>Smart India Hackathon 2026 (SIH25033)</span>
+          <span>NextAlloc • AI-Powered Allocation Platform</span>
           <span>Demonstration build with synthetic data</span>
         </footer>
       </main>

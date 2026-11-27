@@ -131,7 +131,7 @@ export default function AdminTechnical() {
               aria-hidden="true"
             />
             <span>
-              The global solver runs deterministic mathematical optimization (Google OR-Tools CP-SAT) hosted on the Python microservice. Placements are governed by exact integer constraints rather than generative AI drift, and generative LLMs are never used to decide candidate allocations.
+              The global solver runs deterministic Google OR-Tools CP-SAT optimization. Allocations are governed by exact integer constraints rather than generative models.
             </span>
           </div>
         </section>
@@ -145,7 +145,7 @@ export default function AdminTechnical() {
             <div>
               <KV k="Run" v={t.solver.lastRun ?? '—'} />
               <KV k="Outcome" v={t.solver.solverStatus ?? '—'} />
-              <KV k="Eligible candidate–opportunity pairs" v={fmtNum(t.solver.eligiblePairs)} />
+              <KV k="Eligible candidate-opportunity pairs" v={fmtNum(t.solver.eligiblePairs)} />
               <KV
                 k="Variables / constraints"
                 v={`${fmtNum(t.solver.variables)} / ${fmtNum(t.solver.constraints)}`}
@@ -179,10 +179,7 @@ export default function AdminTechnical() {
         aria-label="Technology stack"
         className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-6"
       >
-        <SectionHeader
-          title="Technology stack"
-          sub="Implementation details live here rather than on operational workflow screens."
-        />
+        <SectionHeader title="Technology stack" />
         <div className="grid gap-x-10 md:grid-cols-2">
           <div>
             <KV k="Frontend" v={t.stack?.frontend ?? '—'} />
@@ -201,7 +198,7 @@ export default function AdminTechnical() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <span>Open interactive API docs</span>
+                  <span>Interactive API documentation</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               }
@@ -214,10 +211,7 @@ export default function AdminTechnical() {
         aria-label="Dataset health checks"
         className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-6"
       >
-        <SectionHeader
-          title="Dataset health"
-          sub="Each check records what it inspects, why it matters, and the remediation."
-        />
+        <SectionHeader title="Dataset health" />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[740px]">
             <thead>

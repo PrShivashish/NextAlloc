@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import L from 'leaflet';
 import {
@@ -309,7 +309,7 @@ export default function AdminRunDetail() {
         <div className="mt-5">
           <button
             type="button"
-            className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
             onClick={() => nav('/admin/runs')}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -336,7 +336,7 @@ export default function AdminRunDetail() {
         <div className="space-y-2">
           <button
             type="button"
-            className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
             onClick={() => nav('/admin/runs')}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -365,7 +365,7 @@ export default function AdminRunDetail() {
           {active && (
             <button
               type="button"
-              className="btn-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+              className="btn-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
               disabled={cancelling}
               onClick={async () => {
                 setCancelling(true);
@@ -385,7 +385,7 @@ export default function AdminRunDetail() {
           {r.status === 'Completed' && (
             <button
               type="button"
-              className="btn-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+              className="btn-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
               disabled={pdfBusy}
               onClick={async () => {
                 setPdfBusy(true);
@@ -481,7 +481,7 @@ export default function AdminRunDetail() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`inline-flex min-h-[38px] items-center gap-2 rounded-[var(--na-radius-md)] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50 ${
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded-[var(--na-radius-md)] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50 ${
               tab === t.id
                 ? 'border-[var(--na-ink-primary)] bg-[var(--na-ink-primary)] text-[var(--na-ink-inverse)]'
                 : 'border-[var(--na-border-strong)] bg-[var(--na-surface)] text-[var(--na-ink-primary)] hover:bg-[var(--na-well)]'
@@ -719,7 +719,7 @@ function CompareTab({
                 key={w.candidateId}
                 type="button"
                 onClick={() => onWhy(w.candidateId)}
-                className="flex items-center justify-between rounded-[var(--na-radius-md)] border border-[var(--na-border)] bg-[var(--na-surface)] p-3 text-left transition-colors duration-150 hover:border-[var(--na-border-strong)] hover:bg-[var(--na-well)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:opacity-50"
+                className="flex items-center justify-between rounded-[var(--na-radius-md)] border border-[var(--na-border)] bg-[var(--na-surface)] p-3 text-left transition-colors duration-150 hover:border-[var(--na-border-strong)] hover:bg-[var(--na-well)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:opacity-50"
               >
                 <div className="min-w-0 pr-3">
                   <div className="truncate text-[14px] font-semibold text-[var(--na-ink-primary)]">
@@ -801,7 +801,7 @@ function WhyPicker({
               <td className="td text-right">
                 <button
                   type="button"
-                  className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                  className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                   onClick={() => onWhy(w.candidateId)}
                 >
                   Explain
@@ -1121,7 +1121,7 @@ function OffersTab({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="btn-ghost btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
             onClick={onRefresh}
             disabled={loading}
             title="Refresh offers"
@@ -1134,7 +1134,7 @@ function OffersTab({
           </button>
           <button
             type="button"
-            className="btn-primary btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+            className="btn-primary btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
             onClick={onGenerate}
             disabled={generating}
             title="Generate durable offers from run assignments"
@@ -1168,7 +1168,7 @@ function OffersTab({
               key={status}
               type="button"
               onClick={() => setFilter(status)}
-              className={`min-h-[34px] rounded-[var(--na-radius-md)] border px-3 py-1 text-[12px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] active:opacity-80 disabled:opacity-50 ${
+              className={`min-h-[34px] rounded-[var(--na-radius-md)] border px-3 py-1 text-[12px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] active:opacity-80 disabled:opacity-50 ${
                 filter === status
                   ? 'border-[var(--na-ink-primary)] bg-[var(--na-ink-primary)] text-[var(--na-ink-inverse)]'
                   : 'border-[var(--na-border-strong)] bg-[var(--na-surface)] text-[var(--na-ink-primary)] hover:bg-[var(--na-well)]'

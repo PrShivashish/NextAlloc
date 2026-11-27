@@ -118,10 +118,10 @@ const labelCls =
   'mb-1.5 block text-[length:var(--na-text-caption)] font-medium text-[var(--na-ink-primary)]';
 
 const primaryBtnCls =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-55';
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-55';
 
 const secondaryBtnCls =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:cursor-not-allowed disabled:opacity-55';
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-55';
 
 export default function CandidateProfile() {
   const [p, setP] = useState<any>(null);
@@ -146,6 +146,29 @@ export default function CandidateProfile() {
   const [saving, setSaving] = useState('');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const [activeSection, setActiveSection] = useState<string>(() => {
+    if (typeof window !== 'undefined' && window.location.hash) {
+      const h = window.location.hash.replace('#', '').replace('-section', '');
+      if (['personal', 'academic', 'noc', 'skills', 'resume', 'preferences'].includes(h)) {
+        return h;
+      }
+    }
+    return 'personal';
+  });
+  const [showAllSections, setShowAllSections] = useState(false);
+
+  useEffect(() => {
+    const handleHash = () => {
+      if (typeof window !== 'undefined' && window.location.hash) {
+        const h = window.location.hash.replace('#', '').replace('-section', '');
+        if (['personal', 'academic', 'noc', 'skills', 'resume', 'preferences'].includes(h)) {
+          setActiveSection(h);
+        }
+      }
+    };
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, []);
 
   // Academic Declaration State (Gate 2)
   const [academic, setAcademic] = useState<CandidateAcademicDto | null>(null);
@@ -706,7 +729,7 @@ export default function CandidateProfile() {
       setMsg(
         ignoreAll
           ? 'Suggestions dismissed. Resume marked as reviewed.'
-          : 'Confirmed suggestions saved to your profile.',
+          : 'Profile updated with reviewed resume details.',
       );
       await load();
     } catch (e) {
@@ -756,30 +779,58 @@ export default function CandidateProfile() {
       {err && <Callout tone="warn">{err}</Callout>}
       {msg && <Callout tone="success">{msg}</Callout>}
 
-      {/* Quick jump navigation for long profile page */}
-      <nav
-        aria-label="Profile sections"
-        className="flex flex-wrap gap-1.5 border-b border-[var(--na-border)] pb-3"
-      >
-        {[
-          ['#personal-section', 'Personal info'],
-          ['#academic-section', 'Academic declaration'],
-          ['#noc-section', 'Institutional NOC'],
-          ['#skills-section', 'Skills profile'],
-          ['#resume-section', 'Resume'],
-          ['#preferences-section', 'Preferences'],
-        ].map(([href, label]) => (
-          <a
-            key={href}
-            href={href}
-            className="rounded-[var(--na-radius-sm)] bg-[var(--na-well)] px-3 py-1.5 text-[length:var(--na-text-caption)] font-medium text-[var(--na-ink-secondary)] transition-colors hover:bg-[var(--na-stone)] hover:text-[var(--na-ink-primary)]"
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
+      {/* Profile Section Navigator / Workspace Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--na-border)] pb-3">
+        <nav
+          aria-label="Profile sections"
+          className="flex flex-wrap gap-1.5"
+        >
+          {[
+            { id: 'personal', href: '#personal-section', label: 'Personal info', status: p?.fullName ? 'Complete' : 'Required' },
+            { id: 'academic', href: '#academic-section', label: 'Academic declaration', status: academic ? 'Verified' : 'Pending' },
+            { id: 'noc', href: '#noc-section', label: 'Institutional NOC', status: noc ? formatEnumLabel(noc.verificationStatus) : 'Required' },
+            { id: 'skills', href: '#skills-section', label: 'Skills profile', status: `${p?.skills?.length ?? 0} indexed` },
+            { id: 'preferences', href: '#preferences-section', label: 'Preferences', status: `${prefs.length} ranked` },
+            { id: 'resume', href: '#resume-section', label: 'Resume', status: resume?.uploaded ? 'Uploaded' : 'Optional' },
+          ].map((item) => {
+            const isSelected = activeSection === item.id;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setActiveSection(item.id)}
+                className={`flex items-center gap-2 rounded-[var(--na-radius-sm)] px-3 py-1.5 text-[length:var(--na-text-caption)] font-medium transition-colors ${
+                  isSelected && !showAllSections
+                    ? 'bg-[var(--na-anchor)] text-[var(--na-anchor-ink)] font-semibold'
+                    : 'bg-[var(--na-well)] text-[var(--na-ink-secondary)] hover:bg-[var(--na-stone)] hover:text-[var(--na-ink-primary)]'
+                }`}
+              >
+                <span>{item.label}</span>
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[10.5px] tabular-nums ${
+                    isSelected && !showAllSections
+                      ? 'bg-white/20 text-white font-semibold'
+                      : 'bg-[var(--na-border)] text-[var(--na-ink-secondary)]'
+                  }`}
+                >
+                  {item.status}
+                </span>
+              </a>
+            );
+          })}
+        </nav>
+
+        <button
+          type="button"
+          onClick={() => setShowAllSections((v) => !v)}
+          className="text-[length:var(--na-text-caption)] font-medium text-[var(--na-accent-ink)] hover:underline"
+        >
+          {showAllSections ? 'Focus active section' : 'View all sections'}
+        </button>
+      </div>
 
       {/* 1. Personal information */}
+      {(showAllSections || activeSection === 'personal') && (
       <section
         id="personal-section"
         aria-label="Personal information"
@@ -872,7 +923,7 @@ export default function CandidateProfile() {
             </select>
           </div>
         </div>
-        <div className="mt-5 flex justify-end border-t border-[var(--na-border)] pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--na-border)] pt-4">
           <button
             type="button"
             className={primaryBtnCls}
@@ -882,10 +933,25 @@ export default function CandidateProfile() {
             <Save className="h-4 w-4" aria-hidden="true" />
             <span>{saving === 'basic' ? 'Saving…' : 'Save details'}</span>
           </button>
+          {!showAllSections && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection('academic');
+                window.location.hash = '#academic-section';
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-accent-ink)] hover:underline"
+            >
+              <span>Continue to Academic declaration</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </section>
+      )}
 
       {/* 2. Academic enrollment declaration (Gate 2) */}
+      {(showAllSections || activeSection === 'academic') && (
       <section
         id="academic-section"
         aria-label="Academic enrollment declaration"
@@ -1048,19 +1114,36 @@ export default function CandidateProfile() {
             {academic ? `Record v${academic.version}. ` : ''}
             Editing institution, AISHE, year, or completion date requires re-verification.
           </span>
-          <button
-            type="button"
-            className={primaryBtnCls}
-            onClick={saveAcademic}
-            disabled={savingAcademic}
-          >
-            <Save className="h-4 w-4" aria-hidden="true" />
-            <span>{savingAcademic ? 'Saving…' : 'Save academic declaration'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              className={primaryBtnCls}
+              onClick={saveAcademic}
+              disabled={savingAcademic}
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              <span>{savingAcademic ? 'Saving…' : 'Save academic declaration'}</span>
+            </button>
+            {!showAllSections && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSection('noc');
+                  window.location.hash = '#noc-section';
+                }}
+                className="inline-flex min-h-[44px] items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-accent-ink)] hover:underline"
+              >
+                <span>Continue to Institutional NOC</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
       </section>
+      )}
 
       {/* 3. Institutional NOC (Gate 3) */}
+      {(showAllSections || activeSection === 'noc') && (
       <section
         id="noc-section"
         aria-label="Institutional No Objection Certificate"
@@ -1374,9 +1457,28 @@ export default function CandidateProfile() {
             </div>
           </form>
         </Modal>
-      </section>
 
-      {/* 4. Education & experience */}
+        {!showAllSections && (
+          <div className="mt-5 flex justify-end border-t border-[var(--na-border)] pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection('skills');
+                window.location.hash = '#skills-section';
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-accent-ink)] hover:underline"
+            >
+              <span>Continue to Skills profile</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </section>
+      )}
+
+      {/* 4. Education, skills & experience */}
+      {(showAllSections || activeSection === 'skills') && (
+      <>
       <section
         aria-label="Education and experience"
         className="rounded-[var(--na-radius-lg)] border border-[var(--na-border)] bg-[var(--na-surface)] p-6"
@@ -1449,7 +1551,7 @@ export default function CandidateProfile() {
             />
           </div>
         </div>
-        <div className="mt-5 flex justify-end border-t border-[var(--na-border)] pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--na-border)] pt-4">
           <button
             type="button"
             className={primaryBtnCls}
@@ -1486,7 +1588,7 @@ export default function CandidateProfile() {
                   type="button"
                   aria-label={`Remove ${s}`}
                   onClick={() => setSkills(x => x.filter(y => y !== s))}
-                  className="rounded p-0.5 text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-accent)]"
+                  className="rounded p-0.5 text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -1561,7 +1663,7 @@ export default function CandidateProfile() {
                   type="button"
                   aria-label={`Remove ${s.raw || s.rawLabel}`}
                   onClick={() => removeRelatedSkill(idx)}
-                  className="rounded p-0.5 text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-accent)]"
+                  className="rounded p-0.5 text-[var(--na-ink-secondary)] hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -1635,7 +1737,7 @@ export default function CandidateProfile() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setInterests(x => (on ? x.filter(y => y !== v) : [...x, v]))}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--na-radius-md)] border px-3 py-1.5 text-[length:var(--na-text-caption)] font-medium transition-colors duration-150 active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] ${
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--na-radius-md)] border px-3 py-1.5 text-[length:var(--na-text-caption)] font-medium transition-colors duration-150 active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] ${
                   on
                     ? 'border-[var(--na-accent)] bg-[var(--na-accent-subtle)] text-[var(--na-accent-ink)]'
                     : 'border-[var(--na-border-strong)] bg-[var(--na-surface)] text-[var(--na-ink-primary)] hover:bg-[var(--na-stone)]'
@@ -1658,9 +1760,28 @@ export default function CandidateProfile() {
             <span>{saving === 'interests' ? 'Saving…' : 'Save interests'}</span>
           </button>
         </div>
-      </section>
 
-      {/* 7. Opportunity preferences */}
+        {!showAllSections && (
+          <div className="mt-5 flex justify-end border-t border-[var(--na-border)] pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection('preferences');
+                window.location.hash = '#preferences-section';
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-accent-ink)] hover:underline"
+            >
+              <span>Continue to Opportunity preferences</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </section>
+      </>
+      )}
+
+      {/* 5. Opportunity preferences */}
+      {(showAllSections || activeSection === 'preferences') && (
       <section
         id="preferences-section"
         aria-label="Opportunity preferences"
@@ -1698,7 +1819,7 @@ export default function CandidateProfile() {
                     aria-label={`Move ${x.title} up`}
                     onClick={() => movePref(i, -1)}
                     disabled={i === 0}
-                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[var(--na-radius-sm)] border border-[var(--na-border)] text-[var(--na-ink-primary)] hover:bg-[var(--na-stone)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-accent)]"
+                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[var(--na-radius-sm)] border border-[var(--na-border)] text-[var(--na-ink-primary)] hover:bg-[var(--na-stone)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
                   >
                     <ArrowUp className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1707,7 +1828,7 @@ export default function CandidateProfile() {
                     aria-label={`Move ${x.title} down`}
                     onClick={() => movePref(i, 1)}
                     disabled={i === prefs.length - 1}
-                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[var(--na-radius-sm)] border border-[var(--na-border)] text-[var(--na-ink-primary)] hover:bg-[var(--na-stone)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-accent)]"
+                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[var(--na-radius-sm)] border border-[var(--na-border)] text-[var(--na-ink-primary)] hover:bg-[var(--na-stone)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
                   >
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1715,7 +1836,7 @@ export default function CandidateProfile() {
                     type="button"
                     aria-label={`Remove ${x.title}`}
                     onClick={() => removePref(x.opportunityId)}
-                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[var(--na-radius-sm)] border border-[var(--na-border)] text-[var(--na-status-error-text)] hover:bg-[var(--na-status-error-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-accent)]"
+                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[var(--na-radius-sm)] border border-[var(--na-border)] text-[var(--na-status-error-text)] hover:bg-[var(--na-status-error-bg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1750,7 +1871,7 @@ export default function CandidateProfile() {
                 key={o.id}
                 type="button"
                 onClick={() => addPref(o.id)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors duration-150 hover:bg-[var(--na-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-accent)]"
+                className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors duration-150 hover:bg-[var(--na-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)]"
               >
                 <span className="text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)]">
                   {o.title}
@@ -1785,9 +1906,27 @@ export default function CandidateProfile() {
             </button>
           </div>
         )}
-      </section>
 
-      {/* 8. Resume & profile autofill */}
+        {!showAllSections && (
+          <div className="mt-5 flex justify-end border-t border-[var(--na-border)] pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection('resume');
+                window.location.hash = '#resume-section';
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-accent-ink)] hover:underline"
+            >
+              <span>Continue to Resume & profile autofill</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </section>
+      )}
+
+      {/* 6. Resume & profile autofill */}
+      {(showAllSections || activeSection === 'resume') && (
       <section
         id="resume-section"
         aria-label="Resume and profile autofill"
@@ -1930,7 +2069,7 @@ export default function CandidateProfile() {
                           onClick={() =>
                             setAcceptSkill(m => ({ ...m, [s]: m[s] === false ? true : false }))
                           }
-                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--na-radius-sm)] border px-2.5 py-1 text-[length:var(--na-text-caption)] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-accent)] ${
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--na-radius-sm)] border px-2.5 py-1 text-[length:var(--na-text-caption)] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)] ${
                             skills.includes(s)
                               ? 'border-[var(--na-border)] bg-[var(--na-well)] text-[var(--na-ink-secondary)]'
                               : acceptSkill[s] !== false
@@ -1956,7 +2095,7 @@ export default function CandidateProfile() {
                           key={s}
                           type="button"
                           onClick={() => setAcceptInterest(m => ({ ...m, [s]: !m[s] }))}
-                          className={`inline-flex min-h-[36px] items-center rounded-[var(--na-radius-sm)] border px-2.5 py-1 text-[length:var(--na-text-caption)] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-accent)] ${
+                          className={`inline-flex min-h-[36px] items-center rounded-[var(--na-radius-sm)] border px-2.5 py-1 text-[length:var(--na-text-caption)] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--na-focus)] ${
                             acceptInterest[s] !== false
                               ? 'border-[var(--na-accent)] bg-[var(--na-accent-subtle)] text-[var(--na-accent-ink)]'
                               : 'border-[var(--na-border-strong)] bg-[var(--na-surface)] text-[var(--na-ink-secondary)]'
@@ -1994,7 +2133,7 @@ export default function CandidateProfile() {
                     onClick={() => applySuggestions(false)}
                   >
                     <Save className="h-4 w-4" aria-hidden="true" />
-                    <span>{applying ? 'Applying…' : 'Apply confirmed suggestions'}</span>
+                    <span>{applying ? 'Applying…' : 'Apply selected suggestions'}</span>
                   </button>
                 </div>
               </div>
@@ -2002,6 +2141,7 @@ export default function CandidateProfile() {
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

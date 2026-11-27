@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -296,7 +296,7 @@ export default function CandidateHome() {
                     type="button"
                     disabled={actionBusy === activeOffer.id}
                     onClick={() => handleAcceptOffer(activeOffer.id)}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-5 py-2.5 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 disabled:opacity-55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-5 py-2.5 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 disabled:opacity-55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     <span>{actionBusy === activeOffer.id ? 'Processing…' : 'Accept seat'}</span>
@@ -348,7 +348,7 @@ export default function CandidateHome() {
             <button
               type="button"
               onClick={() => nav('/candidate/explore')}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-semibold text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
             >
               <span>Explore matching details</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -609,7 +609,7 @@ export default function CandidateHome() {
           type="button"
           aria-expanded={detailsOpen}
           onClick={() => setDetailsOpen(v => !v)}
-          className="inline-flex min-h-[44px] items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+          className="inline-flex min-h-[44px] items-center gap-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)]"
         >
           <span>View details</span>
           <ChevronDown

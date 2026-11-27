@@ -113,24 +113,16 @@ export default function ProviderHome() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--na-border)] pb-5">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 text-[13px] font-medium text-[var(--na-ink-secondary)]">
-            <Building2 className="h-4 w-4 text-[var(--na-accent-ink)]" aria-hidden="true" />
-            <span>{org.orgType}</span>
-            <span aria-hidden="true">/</span>
-            <span>{org.state}</span>
-          </div>
           <h1 className="font-display text-[28px] font-semibold tracking-tight text-[var(--na-ink-primary)]">
             {org.orgName}
           </h1>
-          {org.about && (
-            <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[var(--na-ink-secondary)]">
-              {org.about}
-            </p>
-          )}
+          <p className="mt-1 text-[14px] text-[var(--na-ink-secondary)]">
+            {org.orgType} &bull; {org.state}
+          </p>
         </div>
         <button
           type="button"
-          className="btn-primary active:opacity-90 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
+          className="btn-primary min-h-[44px] active:opacity-90 disabled:opacity-50"
           onClick={() => nav('/provider/opportunities')}
         >
           <Briefcase className="h-4 w-4" aria-hidden="true" />
@@ -173,13 +165,12 @@ export default function ProviderHome() {
       {(offers.length > 0 || actionErr || actionMsg) && (
         <section className="space-y-3 rounded-[var(--na-radius-lg)] bg-[var(--na-stone)] p-5">
           <SectionHeader
-            title="Offer review & joining confirmation"
-            sub="Confirm reporting for candidates who have accepted an allocation offer"
+            title="Offers and joining confirmation"
             right={
               <button
                 type="button"
                 onClick={() => nav('/provider/opportunities')}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--na-radius-sm)] px-2 text-[13px] font-medium text-[var(--na-accent-ink)] hover:underline active:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)] disabled:opacity-50"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--na-radius-sm)] px-2 text-[13px] font-medium text-[var(--na-accent-ink)] hover:underline active:opacity-80 disabled:opacity-50"
               >
                 All opportunities
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -190,70 +181,128 @@ export default function ProviderHome() {
           {actionMsg && <Callout tone="success">{actionMsg}</Callout>}
           {pendingJoinOffers.length === 0 ? (
             <p className="text-[14px] text-[var(--na-ink-secondary)]">
-              No pending candidate joinings. All active offers have been processed.
+              No pending candidate joinings.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-[var(--na-radius-md)] border border-[var(--na-border)] bg-[var(--na-surface)]">
-              <table className="w-full min-w-[640px]">
-                <thead>
-                  <tr>
-                    <th className="th">Candidate</th>
-                    <th className="th">Opportunity</th>
-                    <th className="th">Status</th>
-                    <th className="th">Offered</th>
-                    <th className="th text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pendingJoinOffers.map((o) => (
-                    <tr key={o.id} className="tr-hover">
-                      <td className="td font-medium">
+            <>
+              {/* Mobile card list (< 768px): direct discoverability without horizontal scroll */}
+              <div className="space-y-3 md:hidden">
+                {pendingJoinOffers.map((o) => (
+                  <div
+                    key={o.id}
+                    className="flex flex-col gap-3 rounded-[var(--na-radius-md)] border border-[var(--na-border)] bg-[var(--na-surface)] p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-[var(--na-ink-primary)]">
                         {o.candidateName || `Candidate #${o.candidateId}`}
-                      </td>
-                      <td className="td text-[var(--na-ink-secondary)]">{o.opportunityTitle}</td>
-                      <td className="td">
-                        <Badge
-                          tone={
-                            o.status === 'ACCEPTED'
-                              ? 'green'
-                              : o.status === 'OFFERED'
-                                ? 'amber'
-                                : 'gray'
-                          }
+                      </span>
+                      <Badge
+                        tone={
+                          o.status === 'ACCEPTED'
+                            ? 'green'
+                            : o.status === 'OFFERED'
+                              ? 'amber'
+                              : 'gray'
+                        }
+                      >
+                        {o.status}
+                      </Badge>
+                    </div>
+
+                    <div className="text-[13px] text-[var(--na-ink-secondary)]">
+                      <p className="font-medium text-[var(--na-ink-primary)]">{o.opportunityTitle}</p>
+                      <p className="mt-0.5 tabular-nums">Offered: {fmtTime(o.offeredAt)}</p>
+                    </div>
+
+                    <div className="pt-1">
+                      {o.status === 'ACCEPTED' ? (
+                        <button
+                          type="button"
+                          className="btn-primary flex w-full min-h-[44px] items-center justify-center gap-2"
+                          disabled={joiningId === o.id}
+                          onClick={() => void handleConfirmJoining(o.id)}
                         >
-                          {o.status}
-                        </Badge>
-                      </td>
-                      <td className="td tabular-nums text-[var(--na-ink-secondary)]">
-                        {fmtTime(o.offeredAt)}
-                      </td>
-                      <td className="td text-right">
-                        {o.status === 'ACCEPTED' ? (
-                          <button
-                            type="button"
-                            className="btn-primary btn-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-accent)]"
-                            disabled={joiningId === o.id}
-                            onClick={() => void handleConfirmJoining(o.id)}
-                          >
-                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            {joiningId === o.id ? 'Confirming…' : 'Confirm joining'}
-                          </button>
-                        ) : o.status === 'JOINED' ? (
-                          <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--na-status-success-text)]">
-                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                            Joined
-                          </span>
-                        ) : (
-                          <span className="text-[13px] text-[var(--na-ink-secondary)]">
-                            Awaiting candidate response
-                          </span>
-                        )}
-                      </td>
+                          <Check className="h-4 w-4" aria-hidden="true" />
+                          <span>{joiningId === o.id ? 'Confirming…' : 'Confirm joining'}</span>
+                        </button>
+                      ) : o.status === 'JOINED' ? (
+                        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--na-status-success-text)]">
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          Joined
+                        </span>
+                      ) : (
+                        <span className="text-[13px] text-[var(--na-ink-secondary)]">
+                          Awaiting candidate response
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop / tablet table (>= 768px) */}
+              <div className="hidden overflow-x-auto rounded-[var(--na-radius-md)] border border-[var(--na-border)] bg-[var(--na-surface)] md:block">
+                <table className="w-full min-w-[640px]">
+                  <thead>
+                    <tr>
+                      <th className="th">Candidate</th>
+                      <th className="th">Opportunity</th>
+                      <th className="th">Status</th>
+                      <th className="th">Offered</th>
+                      <th className="th text-right">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {pendingJoinOffers.map((o) => (
+                      <tr key={o.id} className="tr-hover">
+                        <td className="td font-medium">
+                          {o.candidateName || `Candidate #${o.candidateId}`}
+                        </td>
+                        <td className="td text-[var(--na-ink-secondary)]">{o.opportunityTitle}</td>
+                        <td className="td">
+                          <Badge
+                            tone={
+                              o.status === 'ACCEPTED'
+                                ? 'green'
+                                : o.status === 'OFFERED'
+                                  ? 'amber'
+                                  : 'gray'
+                            }
+                          >
+                            {o.status}
+                          </Badge>
+                        </td>
+                        <td className="td tabular-nums text-[var(--na-ink-secondary)]">
+                          {fmtTime(o.offeredAt)}
+                        </td>
+                        <td className="td text-right">
+                          {o.status === 'ACCEPTED' ? (
+                            <button
+                              type="button"
+                              className="btn-primary btn-sm min-h-[36px]"
+                              disabled={joiningId === o.id}
+                              onClick={() => void handleConfirmJoining(o.id)}
+                            >
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              {joiningId === o.id ? 'Confirming…' : 'Confirm joining'}
+                            </button>
+                          ) : o.status === 'JOINED' ? (
+                            <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--na-status-success-text)]">
+                              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                              Joined
+                            </span>
+                          ) : (
+                            <span className="text-[13px] text-[var(--na-ink-secondary)]">
+                              Awaiting candidate response
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </section>
       )}

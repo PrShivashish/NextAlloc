@@ -59,7 +59,7 @@ public class JudgeService {
         steps.add(new Step(1, "The problem",
                 "India needs a fair, defensible way to allocate limited internship opportunities across a large candidate population — respecting eligibility, capacity, preferences, geography and policy.",
                 "First-come-first-served allocation is slow, opaque and systematically favours the fast, not the best. A global, explainable allocation is the core of PRAGATI.",
-                Map.of("sihProblem", "SIH25033 — AI Smart Allocation for PM Internship Scheme"), null));
+                Map.of("allocationDomain", "AI Smart Allocation for PM Internship Scheme"), null));
 
         Map<String, Object> pool = new LinkedHashMap<>();
         pool.put("candidates", candidates);
