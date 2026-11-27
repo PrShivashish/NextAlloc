@@ -1,40 +1,153 @@
-# Dependencies
-node_modules/
-dist/
-target/
-.venv/
-.venv*/
-.venvNextAlloc/
-__pycache__/
-*.pyc
+# ==============================================================================
+# NextAlloc Master GitIgnore
+# Safe Production & Developer Filter for NextAlloc Platform
+# ==============================================================================
 
-# Local Environment & Secrets
-.env
-.env.local
-*.log
+# ------------------------------------------------------------------------------
+# 1. Video, Audio & Media Render Artifacts (Do NOT commit to repository)
+# ------------------------------------------------------------------------------
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv
+*.flv
+*.wmv
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.flac
+*.aac
 
-# IDE & OS
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
-*.swp
+# Motion Graphics & Video Generation Workspaces
+bang-motion/
+brag-output/
+nextalloc-saas-tour/
+NextAlloc-SaaS-Product-Tour-60s.mp4
 
-# Testing, Scratch & Audit Artifacts (Not required for deployment)
-app/scratch/
-app/backend/data/uploads/
+# ------------------------------------------------------------------------------
+# 2. Archives & Compressed Packages
+# ------------------------------------------------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+NextAlloc-Platform.zip
+
+# ------------------------------------------------------------------------------
+# 3. AI Agent, Skill, Extension & Sidecar Workspaces
+# ------------------------------------------------------------------------------
+.agents/
+.hallmark/
+.stitch/
+.github/context-mode/
+context-mode/
+skills-lock.json
+.cache/
+
+# ------------------------------------------------------------------------------
+# 4. Research, QA Evidence & Audit Scratch Workspaces
+# ------------------------------------------------------------------------------
 evidence/
+research/
 project-notes/
 RELEASE_ACCEPTANCE.md
 qa_browser_audit/
+app/scratch/
+app/backend/data/uploads/
 .pytest_cache/
 
-# Acceptance & Temporary Stacks
+# One-off QA scripts and generated audit result json files
+scripts/*.json
+scripts/PR_DESCRIPTION*.md
+scripts/check_zip.mjs
+scripts/package_clean_project.mjs
+scripts/recalculate_words.mjs
+scripts/contrast_calc.mjs
+scripts/capture_corrected_batch.mjs
+scripts/recapture_provider_mobile.mjs
+scripts/test_accessibility_reflow.mjs
+scripts/test_interactive_ux.mjs
+scripts/test_mobile_provider.mjs
+scripts/test_academic_noc_full_acceptance.py
+scripts/test_cdp_*.py
+scripts/test_noc_e2e_acceptance.py
+scripts/browser_test_runner.py
+scripts/run_browser_acceptance.py
+scripts/comprehensive_qa_validation.mjs
+scripts/measure_rendered_taxonomy.mjs
+
+# ------------------------------------------------------------------------------
+# 5. Temporary Docker & Acceptance Stacks
+# ------------------------------------------------------------------------------
 app/docker-compose.*.yml
 app/compose.local.yaml
 !app/docker-compose.yml
 app/backend/Dockerfile.e2e
-scripts/test_*.py
-scripts/browser_test_runner.py
-scripts/run_browser_acceptance.py
-scripts/test_cdp_*.py
+
+# ------------------------------------------------------------------------------
+# 6. Security, Local Secrets, Credentials & Certificates (STRICT GUARDRAILS)
+# ------------------------------------------------------------------------------
+.env*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+*.key
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+**/credentials.json
+**/service-account*.json
+*.log
+*.pid
+*.seed
+
+# ------------------------------------------------------------------------------
+# 7. Build Outputs, Dependency Caches & Runtimes
+# ------------------------------------------------------------------------------
+# Node / Frontend
+node_modules/
+dist/
+.eslintcache
+
+# Java / Maven / Backend
+target/
+*.class
+
+# Python / AI Service
+.venv/
+.venv*/
+.venvNextAlloc/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.coverage
+htmlcov/
+
+# Databases (Local Embedded / H2)
+*.mv.db
+*.trace.db
+
+# ------------------------------------------------------------------------------
+# 8. Operating System & IDE Configurations
+# ------------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
