@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, ChevronDown } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { errMsg } from '../api/client';
 import { LogoMark } from '../components/Logo';
 
 const ROLES = [
-  { id: 'candidate', label: 'Candidate', email: 'candidate@nextalloc.in', pass: 'Candidate@123' },
-  { id: 'provider', label: 'Provider', email: 'provider@nextalloc.in', pass: 'Provider@123' },
-  { id: 'admin', label: 'Admin', email: 'admin@nextalloc.in', pass: 'Admin@123' },
+  { id: 'candidate', label: 'Candidate' },
+  { id: 'provider', label: 'Provider' },
 ] as const;
 
 type RoleId = (typeof ROLES)[number]['id'];
@@ -20,36 +19,18 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [showPass, setShowPass] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-
-  const selectRole = (id: RoleId) => {
-    setRole(id);
-    setErr('');
-    const matchedDemo = ROLES.some(r => r.email === email && r.pass === pass);
-    if (matchedDemo) {
-      const next = ROLES.find(r => r.id === id);
-      if (next) {
-        setEmail(next.email);
-        setPass(next.pass);
-      }
-    }
-  };
-
-  const applyDemo = (r: (typeof ROLES)[number]) => {
-    setRole(r.id);
-    setEmail(r.email);
-    setPass(r.pass);
-    setErr('');
-  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setErr('');
     try {
-      const me = await login(email, pass);
+      const handle = email.trim();
+      const account = creating || handle.includes('@') ? handle : handle + '@mock.invalid';
+      const me = await login(account, pass, creating ? role : undefined);
       nav(me.role === 'ADMIN' ? '/admin' : me.role === 'PROVIDER' ? '/provider' : '/candidate');
     } catch (ex) {
       setErr(errMsg(ex));
@@ -67,7 +48,7 @@ export default function Login() {
           <div className="mb-6 flex items-center justify-between border-b border-[var(--na-border)] pb-4 lg:hidden">
             <LogoMark height={34} />
             <span className="text-[length:var(--na-text-caption)] font-medium text-[var(--na-ink-secondary)]">
-              Enterprise Allocation
+              Practice portal
             </span>
           </div>
 
@@ -77,16 +58,16 @@ export default function Login() {
           </div>
 
           <h1 className="font-display text-[length:var(--na-text-h1)] font-semibold leading-[var(--na-leading-tight)] tracking-tight text-[var(--na-ink-primary)]">
-            Sign in
+            {creating ? 'Create a practice account' : 'Sign in'}
           </h1>
           <p className="mt-1 text-[length:var(--na-text-body-sm)] text-[var(--na-ink-secondary)]">
-            Select your portal persona or enter your institutional credentials.
+            This is a simulation. Use a made-up username and a unique password. Never enter real student or employer information.
           </p>
 
-          <div
-            role="tablist"
+          {creating && <div
+            role="group" hidden={!creating}
             aria-label="Account role"
-            className="mt-6 grid grid-cols-3 gap-1 rounded-[var(--na-radius-md)] bg-[var(--na-well)] p-1"
+            className="mt-6 grid grid-cols-2 gap-1 rounded-[var(--na-radius-md)] bg-[var(--na-well)] p-1"
           >
             {ROLES.map(r => {
               const active = role === r.id;
@@ -94,9 +75,9 @@ export default function Login() {
                 <button
                   key={r.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => selectRole(r.id)}
+
+                  aria-pressed={active}
+                  onClick={() => setRole(r.id)}
                   className={`min-h-[40px] rounded-[var(--na-radius-sm)] px-3 py-2 text-[length:var(--na-text-body-sm)] font-medium transition-[background-color,color] duration-150 active:opacity-90 ${
                     active
                       ? 'bg-[var(--na-surface)] text-[var(--na-ink-primary)] shadow-[var(--na-shadow-sm)]'
@@ -107,7 +88,7 @@ export default function Login() {
                 </button>
               );
             })}
-          </div>
+          </div>}
 
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div>
@@ -115,16 +96,18 @@ export default function Login() {
                 htmlFor="login-email"
                 className="mb-1.5 block text-[length:var(--na-text-caption)] font-medium text-[var(--na-ink-primary)]"
               >
-                Email address
+                Username
               </label>
               <input
                 id="login-email"
-                type="email"
+                type="text" autoCapitalize="none" spellCheck={false}
+                  pattern={creating ? '[A-Za-z][A-Za-z0-9_]{2,23}' : undefined}
+                  title={creating ? '3-24 letters, numbers or underscores. Start with a letter.' : undefined}
                 required
                 autoComplete="username"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                placeholder={`${role}@nextalloc.in`}
+                placeholder="e.g. river_27"
                 className="min-h-[44px] w-full rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3.5 py-2.5 text-[16px] text-[var(--na-ink-primary)] placeholder:text-[var(--na-ink-tertiary)] sm:text-[length:var(--na-text-body-md)]"
               />
             </div>
@@ -141,7 +124,9 @@ export default function Login() {
                   id="login-password"
                   type={showPass ? 'text' : 'password'}
                   required
-                  autoComplete="current-password"
+                  minLength={creating ? 12 : undefined}
+                  placeholder={creating ? 'At least 12 characters' : undefined}
+                  autoComplete={creating ? 'new-password' : 'current-password'}
                   value={pass}
                   onChange={e => setPass(e.target.value)}
                   className="min-h-[44px] w-full rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] py-2.5 pl-3.5 pr-11 text-[16px] text-[var(--na-ink-primary)] placeholder:text-[var(--na-ink-tertiary)] sm:text-[length:var(--na-text-body-md)]"
@@ -172,48 +157,21 @@ export default function Login() {
               disabled={busy}
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--na-radius-md)] bg-[var(--na-accent)] px-4 py-2.5 text-[length:var(--na-text-body-md)] font-semibold text-[var(--na-ink-primary)] transition-[background-color,opacity] duration-150 hover:bg-[var(--na-accent-hover)] active:opacity-90 disabled:cursor-not-allowed disabled:opacity-55"
             >
-              <span>{busy ? 'Signing in…' : 'Sign in'}</span>
+              <span>{busy ? 'Please wait...' : creating ? 'Create account' : 'Sign in'}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
 
-          <div className="mt-6 border-t border-[var(--na-border)] pt-5">
-            <button
-              type="button"
-              aria-expanded={demoOpen}
-              onClick={() => setDemoOpen(o => !o)}
-              className="flex w-full min-h-[44px] items-center justify-between text-left text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-secondary)] transition-colors duration-150 hover:text-[var(--na-ink-primary)]"
-            >
-              <span>Try a demo account</span>
-              <ChevronDown
-                className={`h-4 w-4 motion-safe:transition-transform duration-150 motion-reduce:transition-none ${demoOpen ? 'rotate-180' : ''}`}
-                aria-hidden="true"
-              />
+          <div className="mt-5 space-y-3 border-t border-[var(--na-border)] pt-4 text-sm">
+            <button type="button" disabled={busy} className="font-semibold text-[var(--na-accent)] underline underline-offset-4"
+              onClick={() => { setCreating(!creating); setPass(''); setShowPass(false); setErr(''); }}>
+              {creating ? 'Already registered? Sign in' : 'Create a practice account'}
             </button>
-
-            {demoOpen && (
-              <div className="mt-2 divide-y divide-[var(--na-border)] rounded-[var(--na-radius-md)] bg-[var(--na-well)] px-3.5 py-1">
-                {ROLES.map(r => (
-                  <div key={r.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0">
-                      <div className="text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)]">
-                        {r.label}
-                      </div>
-                      <div className="truncate font-[family-name:var(--na-font-mono)] text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-                        {r.email}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => applyDemo(r)}
-                      className="min-h-[36px] shrink-0 rounded-[var(--na-radius-sm)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3 py-1.5 text-[length:var(--na-text-caption)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)]"
-                    >
-                      Fill
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <p className="text-[var(--na-ink-secondary)]">
+              {creating ? (role === 'candidate' ? 'Explore internships and rank your preferences.' : 'Create mock listings and manage capacity. Listings are visible to other visitors.') : 'Your account opens the right workspace automatically.'}
+              {' '}No recovery by email. Practice accounts are temporary and may be reset.
+            </p>
+            <a href="https://prshivashish-nextalloc-lab.static.hf.space/" className="inline-block underline underline-offset-4">Explore the allocation algorithm</a>
           </div>
         </div>
       </main>
@@ -226,11 +184,11 @@ export default function Login() {
               NextAlloc
             </span>
             <span className="text-[length:var(--na-text-caption)] font-medium text-[var(--na-anchor-muted)]">
-              / Enterprise
+              / Practice
             </span>
           </div>
           <span className="inline-flex items-center rounded-full bg-[var(--na-anchor-2)] px-3 py-1 text-[length:var(--na-text-caption)] font-medium text-[var(--na-anchor-ink)]">
-            Verified Allocation
+            Simulation only
           </span>
         </div>
 
@@ -250,7 +208,7 @@ export default function Login() {
                 Eligibility
               </dt>
               <dd className="text-[var(--na-anchor-muted)]">
-                Degree criteria and institutional NOC verified before matching begins.
+                Explore sample requirements without submitting documents.
               </dd>
             </div>
             <div className="grid grid-cols-[130px_1fr] gap-3 py-3.5">
@@ -258,7 +216,7 @@ export default function Login() {
                 Allocation
               </dt>
               <dd className="text-[var(--na-anchor-muted)]">
-                Deterministic constraint satisfaction balancing merit, affirmative policy, and capacity.
+                See how skills, preferences and limited seats affect a match.
               </dd>
             </div>
             <div className="grid grid-cols-[130px_1fr] gap-3 py-3.5">
@@ -266,7 +224,7 @@ export default function Login() {
                 Governance
               </dt>
               <dd className="text-[var(--na-anchor-muted)]">
-                Audit logs, immutable run manifests, and explainable suitability scoring.
+                All internships and placements are fictional. No real applications are submitted.
               </dd>
             </div>
           </dl>

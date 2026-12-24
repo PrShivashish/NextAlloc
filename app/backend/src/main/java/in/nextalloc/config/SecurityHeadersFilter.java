@@ -23,6 +23,10 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
         request.setAttribute("nextalloc.requestId", requestId);
         response.setHeader("X-Request-Id", requestId);
         response.setHeader("X-Content-Type-Options", "nosniff");
+        response.setHeader("Content-Security-Policy",
+            "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; "
+            + "img-src 'self' data: blob: https://*.tile.openstreetmap.org; "
+            + "style-src 'self' 'unsafe-inline'; form-action 'self'; connect-src 'self'");
         response.setHeader("X-Frame-Options", "SAMEORIGIN");
         response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         response.setHeader("Cache-Control", "no-store");

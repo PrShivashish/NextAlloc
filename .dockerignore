@@ -11,3 +11,10 @@
 **/project-notes
 **/qa_browser_audit
 **/*.log
+
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+**/frontend-dist

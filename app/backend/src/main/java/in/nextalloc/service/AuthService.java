@@ -17,6 +17,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Service
 public class AuthService {
 
+    @org.springframework.beans.factory.annotation.Value("${nextalloc.public-demo:false}")
+    private boolean publicDemo;
+
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
@@ -32,7 +35,10 @@ public class AuthService {
     public record LoginResult(String token, Map<String, Object> user) { }
 
     public LoginResult login(String email, String password) {
-        String cleanEmail = email == null ? "" : email.trim().toLowerCase();
+        String cleanEmail = email == null ? "" : email.trim().toLowerCase(java.util.Locale.ROOT);
+        if (publicDemo && !cleanEmail.matches("[a-z][a-z0-9_]{2,23}@mock[.]invalid")) {
+            throw ApiException.badRequest("Use your demo username and password.");
+        }
         User user = users.findByEmail(cleanEmail)
                 .or(() -> cleanEmail.endsWith("@nextalloc.in")
                         ? users.findByEmail(cleanEmail.replace("@nextalloc.in", "@pragati.gov.in"))
@@ -40,6 +46,9 @@ public class AuthService {
                                 ? users.findByEmail(cleanEmail.replace("@pragati.gov.in", "@nextalloc.in"))
                                 : java.util.Optional.empty())
                 .orElseThrow(() -> ApiException.badRequest("Incorrect email or password."));
+        if (publicDemo && user.role == in.nextalloc.domain.enums.Role.ADMIN) {
+            throw ApiException.forbidden("This portal is for mock accounts only.");
+        }
         if (user.status != UserStatus.ACTIVE) {
             throw ApiException.forbidden("This account is disabled. Contact an administrator.");
         }

@@ -11,7 +11,7 @@ export interface Me {
 interface AuthCtx {
   me: Me | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<Me>;
+  login: (email: string, password: string, createRole?: 'candidate' | 'provider') => Promise<Me>;
   logout: () => void;
   refresh: () => Promise<void>;
 }
@@ -37,8 +37,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const d = await apiPost<any>('/auth/login', { email, password });
+  const login = useCallback(async (email: string, password: string, createRole?: 'candidate' | 'provider') => {
+    const d = createRole
+      ? await apiPost<{ token: string; user: Me }>('/auth/register', { username: email.trim(), password, role: createRole.toUpperCase() })
+      : await apiPost<{ token: string; user: Me }>('/auth/login', { email, password });
     setToken(d.token);
     setMe(d.user);
     return d.user as Me;

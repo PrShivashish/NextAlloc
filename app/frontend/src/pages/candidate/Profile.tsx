@@ -1,3 +1,4 @@
+import { useAuth } from '../../auth/AuthContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plus,
@@ -124,6 +125,7 @@ const secondaryBtnCls =
   'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-4 py-2 text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)] transition-colors duration-150 hover:bg-[var(--na-stone)] active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--na-focus)] disabled:cursor-not-allowed disabled:opacity-55';
 
 export default function CandidateProfile() {
+  const isPractice = useAuth().me?.email.endsWith('@mock.invalid');
   const [p, setP] = useState<any>(null);
   const [skills, setSkills] = useState<string[]>([]);
   const [interests, setInterests] = useState<string[]>([]);
@@ -1155,7 +1157,7 @@ export default function CandidateProfile() {
               Institutional No Objection Certificate (NOC)
             </h2>
             <p className="mt-1 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-              Upload a signed certificate from your college authority confirming there is no conflict with classes or exams.
+              {isPractice ? 'Document submission is disabled in practice mode.' : 'Upload a signed certificate from your college authority confirming there is no conflict with classes or exams.'}
             </p>
           </div>
           {noc && (
@@ -1261,7 +1263,7 @@ export default function CandidateProfile() {
               </button>
               <button
                 type="button"
-                onClick={() => setShowNocModal(true)}
+                disabled={isPractice} onClick={() => setShowNocModal(true)}
                 className={primaryBtnCls}
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
@@ -1279,12 +1281,12 @@ export default function CandidateProfile() {
               No institutional NOC on file
             </div>
             <p className="mx-auto mt-1 max-w-md text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-              Upload a signed PDF from your Dean, Principal, or Head of Department.
+              {isPractice ? 'Document submission is disabled in practice mode.' : 'Upload a signed PDF from your Dean, Principal, or Head of Department.'}
             </p>
             <div className="mt-4">
               <button
                 type="button"
-                onClick={() => setShowNocModal(true)}
+                disabled={isPractice} onClick={() => setShowNocModal(true)}
                 className={primaryBtnCls}
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
@@ -1309,7 +1311,7 @@ export default function CandidateProfile() {
               </label>
               <input
                 id="noc-file"
-                type="file"
+                type="file" disabled={isPractice}
                 accept=".pdf,application/pdf"
                 className={inputCls}
                 onChange={e => {
@@ -1936,10 +1938,10 @@ export default function CandidateProfile() {
           Resume & profile autofill
         </h2>
         <p className="mt-1 text-[length:var(--na-text-caption)] text-[var(--na-ink-secondary)]">
-          Upload a PDF or Word resume. Review every extracted suggestion before saving.
+          {isPractice ? 'Document submission is disabled in practice mode.' : 'Upload a PDF or Word resume. Review every extracted suggestion before saving.'}
         </p>
 
-        <label className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--na-radius-md)] border border-dashed border-[var(--na-border-strong)] bg-[var(--na-well)] py-7 transition-colors duration-150 hover:bg-[var(--na-stone)]">
+        {!isPractice && <label className="mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--na-radius-md)] border border-dashed border-[var(--na-border-strong)] bg-[var(--na-well)] py-7 transition-colors duration-150 hover:bg-[var(--na-stone)]">
           <Upload className="h-5 w-5 text-[var(--na-ink-secondary)]" aria-hidden="true" />
           <span className="text-[length:var(--na-text-body-sm)] font-medium text-[var(--na-ink-primary)]">
             {saving === 'resume' ? 'Uploading…' : 'Choose a file (PDF or DOCX, up to 5 MB)'}
@@ -1948,12 +1950,12 @@ export default function CandidateProfile() {
             Uploading replaces the previous resume.
           </span>
           <input
-            type="file"
+            type="file" disabled={isPractice}
             accept=".pdf,.doc,.docx"
             className="hidden"
             onChange={e => onResume(e.target.files?.[0] ?? null)}
           />
-        </label>
+        </label>}
 
         {resume && (
           <div className="mt-5 space-y-4">

@@ -30,6 +30,9 @@ import jakarta.servlet.http.HttpServletResponse;
 @Configuration
 public class SecurityConfig {
 
+    @org.springframework.beans.factory.annotation.Value("${nextalloc.public-demo:false}")
+    private boolean publicDemo;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(10);
@@ -44,7 +47,16 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configurationSource(corsConfigurationSource(props)))
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> {
+                    if (publicDemo) {
+                        String signingKey = props.getJwt().getSecret();
+                        if (signingKey == null || signingKey.length() < 40 || signingKey.contains("demo-signing")) {
+                            throw new IllegalStateException("Configure a unique NEXTALLOC_JWT_SECRET for public demo mode.");
+                        }
+                        auth.requestMatchers("/api/admin/**", "/v3/api-docs/**", "/swagger-ui/**", "/actuator/metrics/**", "/actuator/info").denyAll()
+                            .requestMatchers(HttpMethod.POST, "/api/candidates/me/resume", "/api/candidates/me/evidence/noc").denyAll();
+                    }
+                    auth
                 .requestMatchers("/api/auth/**", "/api/health").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
@@ -53,7 +65,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/candidates/**").hasRole("CANDIDATE")
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/**").authenticated()
-                .anyRequest().permitAll())
+                .anyRequest().permitAll();
+                })
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((req, res, e) -> writeError(res, 401,
                         "Not signed in", "Please sign in to continue."))

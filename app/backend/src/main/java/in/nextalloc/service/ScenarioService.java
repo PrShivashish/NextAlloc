@@ -157,7 +157,6 @@ public class ScenarioService {
         audit.log(actor, AuditAction.SCENARIO_LOADED, "Scenario", key.name(),
                 "Scenario '" + in.nextalloc.common.Labels.label(key) + "' loaded with "
                         + snapshot.candidateCount + " candidates and "
-                        + snapshot.opportunityCount + " opportunities.", null);
                         + snapshot.opportunityCount + " opportunities."
                         + (force ? " (Demonstration reset applied)" : ""), null);
         return snapshot;

@@ -197,6 +197,11 @@ export default function Shell() {
 
       <main className="na-main">
         <div className="na-container na-main-content">
+          {me?.email.endsWith('@mock.invalid') && (
+            <p className="mb-4 rounded-lg bg-[var(--na-well)] px-4 py-3 text-sm">
+              <strong>Practice only.</strong> Use fictional details. Listings are shared. Document uploads are disabled.
+            </p>
+          )}
           <Outlet />
         </div>
         <footer className="na-container na-main-footer">

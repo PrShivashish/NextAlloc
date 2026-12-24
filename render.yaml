@@ -1,0 +1,34 @@
+databases:
+  - name: nextalloc-practice-db
+    databaseName: nextalloc
+    plan: free
+    region: singapore
+    ipAllowList: []
+services:
+  - type: web
+    name: nextalloc-practice
+    runtime: docker
+    dockerfilePath: ./Dockerfile.practice
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: NEXTALLOC_JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase:
+          name: nextalloc-practice-db
+          property: host
+      - key: DB_NAME
+        fromDatabase:
+          name: nextalloc-practice-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: nextalloc-practice-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: nextalloc-practice-db
+          property: password

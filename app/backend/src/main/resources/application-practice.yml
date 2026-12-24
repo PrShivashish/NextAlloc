@@ -1,0 +1,22 @@
+server:
+  port: ${PORT:8080}
+  tomcat:
+    threads:
+      max: 24
+      min-spare: 2
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST}:5432/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  servlet:
+    multipart:
+      enabled: false
+nextalloc:
+  public-demo: true
+  jwt:
+    secret: ${NEXTALLOC_JWT_SECRET}
