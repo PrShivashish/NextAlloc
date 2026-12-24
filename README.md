@@ -21,6 +21,16 @@
 
 ---
 
+## Allocation input contract
+
+The optimiser rejects duplicate identities, repeated candidate-listing pairs and unknown references before CP-SAT runs. Keep admission checks separate from optimisation quality. The strict matcher excludes related skills from mandatory matches.
+
+From `app/ai-service`, run `python -m pytest -q tests`. Running `python evaluation/benchmark_runner.py` writes `evaluation/results/current_results.json`. The original `baseline_results.json` is historical. The benchmark includes older labels that treat related skills as interchangeable. Inspect the individual errors alongside the aggregate score.
+
+**Before a wider release**
+
+Run an import through the Java API and a fresh PostgreSQL database. Verify rejection messages in the UI and measure allocation quality on a labelled dataset.
+
 ## 🚀 Overview
 
 **NextAlloc** replaces traditional greedy, first-come-first-served, or single-applicant recommendation systems with a **global, population-wide multi-objective constrained optimization engine**. Powered by **Google OR-Tools CP-SAT**, NextAlloc evaluates all eligible candidates and opportunity capacities simultaneously to achieve mathematically optimal, fair, and explainable placements.

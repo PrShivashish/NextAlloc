@@ -123,7 +123,24 @@ def optimize(payload):
     # ------------------------------------------------------------------
     # Input Validation (returns MODEL_INVALID for structurally ill-formed inputs)
     # ------------------------------------------------------------------
+    # Reject ambiguous imports before constructing solver variables. A dict
+    # keyed by opportunity or pair would otherwise discard duplicates.
+    candidate_ids = set(candidates)
+    edges = {(row["c"], row["i"]) for row in raw_pairs}
+    problem = None
     if any(cap < 0 for cap in capacities.values()):
+        problem = "Negative capacity specified for an opportunity"
+    elif len(capacities) != len(opportunities):
+        problem = "Duplicate opportunity ID"
+    elif len(candidate_ids) != len(candidates):
+        problem = "Duplicate candidate ID"
+    elif len(edges) != len(raw_pairs):
+        problem = "Duplicate candidate-opportunity pair"
+    elif any(c not in candidate_ids or i not in capacities for c, i in edges):
+        problem = "Pair references an unknown candidate or opportunity"
+    elif not math.isfinite(max_time) or workers < 1:
+        problem = "Invalid solver budget"
+    if problem:
         elapsed_ms = int((time.time() - t_start_wall) * 1000)
         return {
             "status": "MODEL_INVALID",
@@ -137,7 +154,7 @@ def optimize(payload):
                 "allocatedCount": 0,
                 "secondaryObjective": 0,
                 "usedFallback": False,
-                "error": "Negative capacity specified for an opportunity",
+                "error": problem,
             },
             "model": {"pairs": len(raw_pairs), "variables": 0, "constraints": 0, "solverRuntimeMs": elapsed_ms},
             "global": [],
