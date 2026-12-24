@@ -169,3 +169,8 @@ npm --prefix app/frontend run build
 
 ## 📄 License & Attribution 
 All demonstration records, AISHE codes, institution names, and candidate identities are synthetic.
+
+
+## Public allocation lab
+
+[Try the solver](https://huggingface.co/spaces/prshivashish/nextalloc-lab). The lab exposes only a fictional eight-candidate scenario, with 0-4 seats per track. It uses the same OR-Tools solver as the AI service. The hosted version uses all 125 precomputed solver outcomes. Rebuild it with `python export_lab.py`. It has no student accounts, uploads, or access to the placement database. Run from app/ai-service with `uvicorn public_demo:app --port 7860`.
