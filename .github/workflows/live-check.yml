@@ -1,0 +1,21 @@
+name: Live checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
+concurrency: live-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/live_check.py
+          sparse-checkout-cone-mode: false
+      - name: Check public service and assets
+        run: python3 -I scripts/live_check.py || (sleep 35 && python3 -I scripts/live_check.py)

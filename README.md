@@ -1,4 +1,30 @@
-# NextAlloc — AI-Powered Smart Internship Allocation Engine
+# NextAlloc · Internship matching and allocation
+
+[**Open the practice portal**](https://nextalloc-practice.onrender.com/) · [**Try the solver lab**](https://prshivashish-nextalloc-lab.static.hf.space/) · [Live checks](https://github.com/PrShivashish/NextAlloc/actions/workflows/live-check.yml)
+
+What happens when two offers reach the same student at once? NextAlloc separates ranking from the final placement decision. Explore the workflow in the mock portal or change the allocation inputs in the independent solver lab.
+
+<details>
+<summary><strong>Walk through both sides of a placement</strong></summary>
+
+1. Create a fictional provider account and publish a clearly labelled practice listing.
+2. In a private window, register as a candidate. Search for the listing by its exact title.
+3. Return to the provider account and close the listing. No real application or job offer is created.
+
+Use fictional details only. The free host sleeps between visits. Allow several minutes for the first page.
+
+[Registration and session checks](scripts/practice_check.py) · [Cross-role browser test](scripts/practice_listing_check.py) · [Concurrency test](app/backend/src/test/java/in/nextalloc/service/PostgresOfferLifecycleConcurrencyTest.java)
+
+</details>
+
+<details>
+<summary><strong>Engineering notes and operating limits</strong></summary>
+
+The [React client](app/frontend) talks to [Spring Boot](app/backend) and PostgreSQL. The public practice build limits access to administrative functions and file uploads. The [two-stage solver](app/ai-service/optimizer.py) is part of the larger local stack.
+
+Run `python scripts/live_check.py` to check health, browser security headers and the deployed JavaScript bundle. Add `--sample` for a small read-only load check. A warm sample of 24 requests across the home and health routes at concurrency three completed without errors (median 245 ms, p95 1,041 ms). A separate cold start took about 140 seconds. These results cover public reads only.
+
+</details>
 
 <p align="center">
   <img src="Logo/logo.png" alt="NextAlloc Logo" width="380" />
