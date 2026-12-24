@@ -36,6 +36,7 @@ import in.nextalloc.domain.enums.Qualification;
 import in.nextalloc.domain.enums.Role;
 import in.nextalloc.domain.enums.RunStatus;
 import in.nextalloc.domain.enums.Sector;
+import in.nextalloc.domain.enums.ScenarioKey;
 import in.nextalloc.repo.AllocationRunRepository;
 import in.nextalloc.repo.CandidateProfileRepository;
 import in.nextalloc.repo.OfferRepository;
@@ -139,19 +140,22 @@ public class PostgresOfferLifecycleConcurrencyTest {
             return oppRepo.save(o);
         });
 
-        run1 = runRepo.findAll().stream().findFirst().orElseGet(() -> {
-            AllocationRun r = new AllocationRun();
-            r.runCode = "PG-RUN-1";
-            r.status = RunStatus.COMPLETED;
-            return runRepo.save(r);
-        });
+        run1 = fixtureRun(1);
+        run2 = fixtureRun(2);
+    }
 
-        run2 = runRepo.findAll().stream().filter(r -> !r.id.equals(run1.id)).findFirst().orElseGet(() -> {
-            AllocationRun r = new AllocationRun();
-            r.runCode = "PG-RUN-2";
-            r.status = RunStatus.COMPLETED;
-            return runRepo.save(r);
-        });
+    private AllocationRun fixtureRun(int number) {
+        AllocationRun run = new AllocationRun();
+        run.number = number;
+        run.runCode = "PG-RUN-" + number;
+        run.snapshotId = 1L;
+        run.scenario = ScenarioKey.STANDARD_SHOWCASE;
+        run.policyKey = "test";
+        run.policyName = "Concurrent offer acceptance";
+        run.policyVersion = "1.0";
+        run.weightsJson = "{}";
+        run.status = RunStatus.COMPLETED;
+        return runRepo.save(run);
     }
 
     private Offer createOffer(Long runId, Long candId, Long oppId, OfferStatus status) {

@@ -21,6 +21,16 @@
 
 ---
 
+## Allocation input contract
+
+The optimiser rejects duplicate identities, repeated candidate-listing pairs and unknown references before CP-SAT runs. Keep admission checks separate from optimisation quality. The strict matcher excludes related skills from mandatory matches.
+
+From `app/ai-service`, run `python -m pytest -q tests`. Running `python evaluation/benchmark_runner.py` writes `evaluation/results/current_results.json`. The original `baseline_results.json` is historical. The benchmark includes older labels that treat related skills as interchangeable. Inspect the individual errors alongside the aggregate score.
+
+**Before a wider release**
+
+Run an import through the Java API and a fresh PostgreSQL database. Verify rejection messages in the UI and measure allocation quality on a labelled dataset.
+
 ## 🚀 Overview
 
 **NextAlloc** replaces traditional greedy, first-come-first-served, or single-applicant recommendation systems with a **global, population-wide multi-objective constrained optimization engine**. Powered by **Google OR-Tools CP-SAT**, NextAlloc evaluates all eligible candidates and opportunity capacities simultaneously to achieve mathematically optimal, fair, and explainable placements.
@@ -129,7 +139,7 @@ Open [http://localhost:5173](http://localhost:5173). API requests are automatica
 
 NextAlloc is designed with production-grade security defaults:
 
-- **JWT Authentication:** Stateful token validation with configurable signing secret (`NEXTALLOC_JWT_SECRET`, legacy fallback `PRAGATI_JWT_SECRET`) and 12-hour expiration window.
+- **JWT Authentication:** Stateful token validation with configurable signing secret (`NEXTALLOC_JWT_SECRET`) and 12-hour expiration window.
 - **Login Rate Limiting:** In-memory bucket token rate limiter (`NEXTALLOC_RATE_LIMIT_LOGIN_PER_MINUTE`, default `8` req/min per IP) to prevent brute-force attacks.
 - **Role-Based Access Control (RBAC):** Strict Spring Security URL boundaries (`/api/admin/**` restricted to `ROLE_ADMIN`, `/api/providers/**` to `ROLE_PROVIDER`, `/api/candidates/**` to `ROLE_CANDIDATE`).
 - **Pessimistic Concurrency Control:** Row-level locks (`SELECT ... FOR UPDATE`) on opportunity seat capacities and candidate active placement counters prevent oversubscription even under high-concurrency race conditions.
@@ -159,3 +169,8 @@ npm --prefix app/frontend run build
 
 ## 📄 License & Attribution 
 All demonstration records, AISHE codes, institution names, and candidate identities are synthetic.
+
+
+## Public allocation lab
+
+[Try the solver](https://huggingface.co/spaces/prshivashish/nextalloc-lab). The lab exposes only a fictional eight-candidate scenario, with 0-4 seats per track. It uses the same OR-Tools solver as the AI service. The hosted version uses all 125 precomputed solver outcomes. Rebuild it with `python export_lab.py`. It has no student accounts, uploads, or access to the placement database. Run from app/ai-service with `uvicorn public_demo:app --port 7860`.

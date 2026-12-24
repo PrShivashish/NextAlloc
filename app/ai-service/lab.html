@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextAlloc | Allocation lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6fa;color:#142842;margin:0;font:16px/1.5 system-ui,sans-serif}
+main,header{max-width:1060px;margin:auto;padding:22px 4%}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c9d4df}
+b{font-weight:750}header b{font-size:21px;letter-spacing:-.8px}header b:before{content:"";display:inline-block;width:15px;height:15px;border:5px solid #0d796e;border-radius:6px;margin:0 10px -4px 0}
+a{color:#18497a}h1{font-size:clamp(29px,5vw,47px);letter-spacing:-1.6px;line-height:1.1;margin:8px 0 14px}
+p{max-width:75ch;color:#425771;margin:8px 0 20px}
+section,article{background:white;border:1px solid #d9e1e9;border-radius:16px;padding:20px;margin:14px 0}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}label,article{flex:1;min-width:130px}input{width:100%;accent-color:#007d70}output{float:right;font-weight:700}
+button{font:inherit;background:#123558;color:white;padding:9px 18px;border:0;border-radius:8px;cursor:pointer}
+article{margin:0;font-weight:600}article:last-child{background:#075b54;color:#fff}strong{font-size:36px;display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}td,th{padding:10px;border-bottom:1px solid #dae4e8}th{color:#47617b;font-size:13px}
+tr:last-child td{border:0}.win{color:#087568;font-weight:700}small{color:#516781}#note{font-weight:600;color:#075b54;margin:16px 0}
+@media(max-width:600px){section,article{padding:12px}.row{gap:8px}td,th{padding:8px 3px;font-size:12px}label{min-width:100%}article{font-size:14px;min-width:100px}strong{font-size:27px}}
+</style>
+<header><b>NextAlloc</b><a href="https://github.com/PrShivashish/NextAlloc" target="_blank" rel="noopener noreferrer">Source code ↗</a></header>
+<main>
+<small>INTERNSHIP ALLOCATION &nbsp; / &nbsp; SIMULATION</small>
+<h1>Who gets a placement?</h1>
+<p>Change the seats available to eight fictional candidates. Compare a first-come assignment with a solver that maximises placements, then improves the total fit score.</p>
+<section class="row" id="inputs">
+<label>Web <output>1</output><input type="range" min="0" max="4" value="1" id="web"></label>
+<label>Data <output>4</output><input type="range" min="0" max="4" value="4" id="data"></label>
+<label>Cloud <output>3</output><input type="range" min="0" max="4" value="3" id="cloud"></label>
+<button id="reset">Reset seats</button></section>
+<div class="row"><article>First come<strong id="baseline">—</strong></article><article>Two-stage CP-SAT<strong id="optimal">—</strong></article></div>
+<div id="note" role="status">Calculating assignments…</div>
+<section><table><thead><tr><th>ID</th><th>Web</th><th>Data</th><th>Cloud</th><th>First come</th><th>Optimised</th></tr></thead><tbody></tbody></table></section>
+<p>Numbers show sample fit scores. A dash means the candidate is ineligible for that role. Each person can hold at most one placement. This example uses invented scores and no personal data.</p>
+</main>
+<script>
+const inputs=[...document.querySelectorAll("input")], byId=id=>document.getElementById(id), names=["Web","Data","Cloud"];
+let latest=0, timer;
+function update(){
+ const version=++latest, params=new URLSearchParams();
+ inputs.forEach(el=>{params.set(el.id,el.value);el.previousElementSibling.value=el.value});
+ clearTimeout(timer);byId("note").textContent="Calculating assignments…";
+ byId("optimal").textContent=byId("baseline").textContent="—";document.querySelector("tbody").replaceChildren();
+ timer=setTimeout(async()=>{
+ try{
+ const r=await fetch("/scenario?"+params);if(!r.ok)throw Error();
+ const result=await r.json();if(version!==latest)return;
+ const assigned=(list,c)=>names[list.find(a=>a.c===c)?.i]||"Open";
+ const a=result.greedy.length,b=result.global.length;
+ byId("baseline").textContent=a+" / 8";byId("optimal").textContent=b+" / 8";
+ byId("note").textContent=b>a?(b-a)+" more placed with the same seats.":b===0?"Add at least one seat to start.":"Both methods place the same number of people.";
+ result.scores.forEach((scores,c)=>{
+ const tr=document.createElement("tr"), first=assigned(result.greedy,c), last=assigned(result.global,c);
+ ["C"+(c+1),...scores.map(v=>v||"—"),first,last].forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i===5&&first!==last)td.className="win"});
+ document.querySelector("tbody").append(tr)});
+ }catch{if(version===latest)byId("note").textContent="Solver unavailable. Reset seats to retry."}
+ },150)
+}
+inputs.forEach(el=>el.oninput=update);byId("reset").onclick=()=>{inputs.forEach(el=>el.value=el.defaultValue);update()};update();
+</script></html>

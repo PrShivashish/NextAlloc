@@ -151,3 +151,9 @@ htmlcov/
 Thumbs.db
 desktop.ini
 ehthumbs.db
+scripts/test_*.py
+scripts/browser_test_runner.py
+scripts/run_browser_acceptance.py
+scripts/test_cdp_*.py
+
+/app/ai-service/index.html

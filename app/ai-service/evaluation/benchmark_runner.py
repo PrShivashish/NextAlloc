@@ -26,9 +26,10 @@ def get_git_commit():
         out = subprocess.check_output(["git", "rev-parse", "HEAD"], stderr=subprocess.DEVNULL)
         return out.decode().strip()
     except Exception:
-        return "bcd5667"
+        return "unknown"
 
-def run_benchmark():
+def run_benchmark(output=None):
+    output = Path(output) if output else RESULTS_DIR / "current_results.json"
     print("=" * 80)
     print("NEXTALLOC PHASE 4B-1A: RESEARCH-GRADE BASELINE BENCHMARK EXECUTION")
     print(f"Target Module:     app/ai-service/nlp.py ({nlp.engine_mode()})")
@@ -125,11 +126,11 @@ def run_benchmark():
         }
     }
 
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_FILE, "w", encoding="utf-8") as f:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with open(output, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
-    print(f"\n[OUTPUT] Baseline results saved to: {RESULTS_FILE}")
+    print(f"\n[OUTPUT] Baseline results saved to: {output}")
 
     # Print Formatted Results
     print("\n" + "=" * 80)
@@ -149,14 +150,6 @@ def run_benchmark():
     print(f"   - Micro F1:        {extract_metrics['micro_f1'] * 100:.1f}%")
 
     print("\n" + "=" * 80)
-    print("KEY EMPIRICAL FINDINGS & ARCHITECTURAL SHORTCOMINGS:")
-    print("=" * 80)
-    print("1. Out-of-Vocabulary (OOV) Generalization Failure: 0.0% accuracy on standard industry tools (e.g. PyTorch, FastAPI, TypeScript, Pandas, Kubernetes).")
-    print("2. Held-Out Generalization Failure: 0.0% accuracy on held-out novel skill variants.")
-    print("3. High Negative Specificity: 100% rejection on irrelevant terms, confirming regex precision is high but recall is severely constrained.")
-    print("4. Extraction Recall Deficit: Resume recall is only 52.5% because non-synonym tool variations are completely dropped from candidate profiles.")
-    print("=" * 80)
-
     return report
 
 if __name__ == "__main__":

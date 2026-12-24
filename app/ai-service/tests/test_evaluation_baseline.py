@@ -19,10 +19,22 @@ def test_benchmark_dataset_integrity():
     assert len(data["resume_extraction_cases"]) == 5
 
 
-def test_baseline_benchmark_execution():
-    report = run_benchmark()
-    assert report is not None
-    assert RESULTS_FILE.exists()
+def test_strict_matcher_on_original_dataset(tmp_path):
+    # The newer matcher deliberately rejects related tools as mandatory qualifications.
+    path = tmp_path / "current.json"
+    report = run_benchmark(path)
+    assert path.exists()
+    metrics = report["normalization_benchmark"]["metrics"]
+    errors = metrics["raw_categories"]["in_vocabulary_sanity"]["errors"]
+    assert {e["query"] for e in errors} == {"spring boot", "frontend", "docker"}
+    assert all(e["predicted"] is None for e in errors)
+    assert metrics["negative_rejection_rate"] == 1.0
+    assert metrics["category_breakdown"]["out_of_vocabulary_semantic"]["correct"] >= 1
+
+
+def test_archived_baseline():
+    import json
+    report = json.loads(RESULTS_FILE.read_text(encoding="utf-8"))
 
     norm_metrics = report["normalization_benchmark"]["metrics"]
     # Exact empirical baseline values
