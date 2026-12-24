@@ -1,9 +1,3 @@
-databases:
-  - name: nextalloc-practice-db
-    databaseName: nextalloc
-    plan: free
-    region: singapore
-    ipAllowList: []
 services:
   - type: web
     name: nextalloc-practice
@@ -17,18 +11,10 @@ services:
       - key: NEXTALLOC_JWT_SECRET
         generateValue: true
       - key: DB_HOST
-        fromDatabase:
-          name: nextalloc-practice-db
-          property: host
+        sync: false
       - key: DB_NAME
-        fromDatabase:
-          name: nextalloc-practice-db
-          property: database
+        sync: false
       - key: DB_USER
-        fromDatabase:
-          name: nextalloc-practice-db
-          property: user
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: nextalloc-practice-db
-          property: password
+        sync: false
