@@ -18,6 +18,7 @@ export default function Login() {
   const [role, setRole] = useState<RoleId>('candidate');
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
+  const [repeat, setRepeat] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -25,6 +26,11 @@ export default function Login() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
+    if (creating && pass !== repeat) return setErr('Passwords do not match. Please type them again.');
+    if (creating && (!pass.trim() || new TextEncoder().encode(pass).length > 72)) {
+      return setErr('Choose a password with at least 12 characters and at most 72 bytes. Some symbols use multiple bytes.');
+    }
     setBusy(true);
     setErr('');
     try {
@@ -77,6 +83,7 @@ export default function Login() {
                   type="button"
 
                   aria-pressed={active}
+                  disabled={busy}
                   onClick={() => setRole(r.id)}
                   className={`min-h-[40px] rounded-[var(--na-radius-sm)] px-3 py-2 text-[length:var(--na-text-body-sm)] font-medium transition-[background-color,color] duration-150 active:opacity-90 ${
                     active
@@ -90,7 +97,7 @@ export default function Login() {
             })}
           </div>}
 
-          <form onSubmit={submit} className="mt-6 space-y-4">
+            <form onInput={() => setErr('')} onSubmit={submit} className="mt-6 space-y-4">
             <div>
               <label
                 htmlFor="login-email"
@@ -146,6 +153,15 @@ export default function Login() {
               </div>
             </div>
 
+            {creating && (
+              <label className="block text-sm font-medium" htmlFor="repeat-password">
+                Confirm password
+                <input id="repeat-password" type="password" required autoComplete="new-password"
+                  value={repeat} onChange={e => setRepeat(e.target.value)}
+                  className="mt-1.5 min-h-[44px] w-full rounded-[var(--na-radius-md)] border border-[var(--na-border-strong)] bg-[var(--na-surface)] px-3.5 text-base" />
+                <span className="mt-1 block text-xs">Save your username and password. This practice portal has no email recovery.</span>
+              </label>
+            )}
             {err && (
               <p role="alert" className="text-[13.5px] font-medium text-[var(--na-error-text)]">
                 {err}
@@ -164,12 +180,12 @@ export default function Login() {
 
           <div className="mt-5 space-y-3 border-t border-[var(--na-border)] pt-4 text-sm">
             <button type="button" disabled={busy} className="font-semibold text-[var(--na-accent)] underline underline-offset-4"
-              onClick={() => { setCreating(!creating); setPass(''); setShowPass(false); setErr(''); }}>
+              onClick={() => { setCreating(!creating); setPass(''); setRepeat(''); setShowPass(false); setErr(''); }}>
               {creating ? 'Already registered? Sign in' : 'Create a practice account'}
             </button>
             <p className="text-[var(--na-ink-secondary)]">
               {creating ? (role === 'candidate' ? 'Explore internships and rank your preferences.' : 'Create mock listings and manage capacity. Listings are visible to other visitors.') : 'Your account opens the right workspace automatically.'}
-              {' '}No recovery by email. Practice accounts are temporary and may be reset.
+              {' '}Practice accounts are temporary and may be reset.
             </p>
             <a href="https://prshivashish-nextalloc-lab.static.hf.space/" className="inline-block underline underline-offset-4">Explore the allocation algorithm</a>
           </div>
