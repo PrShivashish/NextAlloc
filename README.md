@@ -23,6 +23,8 @@
 
 ## Public practice portal
 
+[Launch the full mock app](https://nextalloc-practice.onrender.com/). The free instance sleeps between visits. Its first load may take several minutes.
+
 The practice build serves the existing React application and Spring Boot API from one origin. Use fictional usernames and unique passwords. Candidate and provider workspaces share mock listings. Accounts are temporary and there is no password recovery. Do not use real personal data. Admin features, seeded sign-ins and uploads are blocked in this build. The public portal does not run a live hiring round. [Try the separate allocation lab](https://prshivashish-nextalloc-lab.static.hf.space/) for the solver walkthrough.
 
 Use Dockerfile.practice with a fresh PostgreSQL database and the environment in render.yaml. Generate a unique signing key with at least 40 random characters. Render Free Postgres expires after 30 days. Migrate to a persistent database before then to keep demo accounts. The full local stack below supports administrative testing and the Python solver. Never expose its seeded credentials online.

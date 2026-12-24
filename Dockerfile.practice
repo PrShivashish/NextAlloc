@@ -19,4 +19,4 @@ ENV NEXTALLOC_STATIC_DIR=/app/frontend-dist NEXTALLOC_UPLOADS_DIR=/tmp/uploads N
     SPRING_PROFILES_ACTIVE=practice SPRINGDOC_API_DOCS_ENABLED=false SPRINGDOC_SWAGGER_UI_ENABLED=false
 USER 10001:10001
 EXPOSE 8080
-ENTRYPOINT ["java","-Xms48m","-Xmx230m","-Xss512k","-XX:ActiveProcessorCount=2","-XX:ReservedCodeCacheSize=48m","-jar","/app/app.jar"]
+ENTRYPOINT ["java","-XX:TieredStopAtLevel=1","-XX:+UseSerialGC","-XX:CICompilerCount=2","-Xms48m","-Xmx230m","-Xss512k","-XX:ActiveProcessorCount=2","-XX:ReservedCodeCacheSize=48m","-jar","/app/app.jar"]
