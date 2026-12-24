@@ -19,7 +19,8 @@ from evaluation.metrics import compute_normalization_metrics, compute_extraction
 
 BENCHMARK_PATH = Path(__file__).resolve().parent / "datasets" / "semantic_skill_benchmark.json"
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
-RESULTS_FILE = RESULTS_DIR / "baseline_results.json"
+# Immutable Phase 4B-1A output from commit 24aa965. The UI branch later reused the old filename.
+RESULTS_FILE = RESULTS_DIR / "baseline_24aa965.json"
 
 def get_git_commit():
     try:

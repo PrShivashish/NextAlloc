@@ -14,12 +14,12 @@ allocation decisions come from the deterministic constraint model above.
 
 import os
 
-import ortools
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 import nlp
-import optimizer
+
+PRACTICE_ONLY = os.getenv("NEXTALLOC_PRACTICE_ONLY") == "true"
 
 app = FastAPI(
     title="NextAlloc AI Service",
@@ -102,20 +102,27 @@ def health():
 
 @app.get("/info")
 def info():
+    version = None
+    if not PRACTICE_ONLY:
+        import ortools
+        version = ortools.__version__
     # Honest engine identity: the NLP engine is deterministic taxonomy
     # matching. No embedding model is used or claimed.
     return {
         "aiMode": nlp.engine_mode(),
         "engineDescription": nlp.engine_description(),
         "embeddingModel": None,
-        "optimizer": "or-tools-cpsat",
-        "optimizerVersion": ortools.__version__,
+        "optimizer": "disabled-in-practice" if PRACTICE_ONLY else "or-tools-cpsat",
+        "optimizerVersion": version,
         "version": "1.0.0",
     }
 
 
 @app.post("/optimize")
 def optimize(req: OptimizeRequest):
+    if PRACTICE_ONLY:
+        raise HTTPException(403, "Allocation runs are disabled for public practice.")
+    import optimizer
     payload = req.model_dump()
     return optimizer.optimize(payload)
 
